@@ -34,3 +34,10 @@ test('ASCII text retains indentation and is limited to 200 lines of 250 characte
   assert.equal(lines[0], '  art');
   assert.equal(lines[199], 'x'.repeat(250));
 });
+
+test('fields keep Studio row ids and non-array inputs become empty lists', () => {
+  assert.deepEqual(limitFields([{ id: 'f_1', key: 'k', value: 'v' }]), [{ id: 'f_1', key: 'k', value: 'v' }]);
+  assert.deepEqual(limitFields([{ key: 42, value: null }]), [{ key: '', value: '' }]);
+  assert.deepEqual(limitFields('not-an-array'), []);
+  assert.deepEqual(limitAsciiLines(undefined), []);
+});

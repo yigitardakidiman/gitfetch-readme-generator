@@ -4,18 +4,18 @@ import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines } from '@/lib/neofetch-builder';
 import { COLOR_THEMES } from '@/lib/presets';
 import { generateSvgCard } from '@/lib/svg-exporter';
-import { clampAsciiWidth, limitAsciiLines, limitFields } from '@/lib/limits';
+import { ASCII_LIMITS, FIELD_LIMITS, clampAsciiWidth, limitAsciiLines, limitFields } from '@/lib/limits';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 
 export const runtime = 'nodejs';
 
 const MAX_CONFIG_LENGTH = 65536;
-const MAX_ASCII_LINES = 200;
-const MAX_ASCII_LINE_LENGTH = 250;
-const MAX_FIELDS = 100;
-const MAX_KEY_LENGTH = 120;
-const MAX_VALUE_LENGTH = 400;
+const MAX_ASCII_LINES = ASCII_LIMITS.lines;
+const MAX_ASCII_LINE_LENGTH = ASCII_LIMITS.columns;
+const MAX_FIELDS = FIELD_LIMITS.count;
+const MAX_KEY_LENGTH = FIELD_LIMITS.key;
+const MAX_VALUE_LENGTH = FIELD_LIMITS.value;
 const MAX_TITLE_LENGTH = 120;
 const GITHUB_USERNAME_RE = /^[a-zA-Z0-9_-]{1,39}$/;
 
