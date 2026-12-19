@@ -4,6 +4,7 @@ import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines } from '@/lib/neofetch-builder';
 import { COLOR_THEMES } from '@/lib/presets';
 import { generateSvgCard } from '@/lib/svg-exporter';
+import { clampAsciiWidth, limitAsciiLines, limitFields } from '@/lib/limits';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 
@@ -119,13 +120,8 @@ export async function GET(request) {
       : undefined;
   const configParam = searchParams.get('config');
 
-  const targetAsciiWidth = parseClampedNumber(
-    searchParams.get('asciiWidth') || searchParams.get('width'),
-    55,
-    10,
-    200,
-    true
-  );
+  const userWidthParam = searchParams.get('asciiWidth') || searchParams.get('width');
+  const targetAsciiWidth = clampAsciiWidth(userWidthParam);
 
   const edgeSharpenParam = parseOptionalClampedNumber(searchParams.get('edgeSharpen'), 0, 1, false);
   const contrastParam = parseOptionalClampedNumber(searchParams.get('contrast'), 0.3, 3.0, false);
@@ -321,9 +317,9 @@ export async function GET(request) {
   const animateTypewriter = typewriterParam === 'true' || typewriterParam === '1' || animateParam === 'true' || animateParam === '1';
 
   const separator = customSeparator || "-".repeat(title.length);
-  const statsLines = buildStatsLines(title, separator, [{ name: "", fields }]);
+  const statsLines = buildStatsLines(title, separator, [{ name: "", fields: limitFields(fields) }]);
 
-  const svgContent = generateSvgCard(asciiLines, statsLines, {
+  const svgContent = generateSvgCard(limitAsciiLines(asciiLines), statsLines, {
     themeKey,
     customTheme,
     fontSize,

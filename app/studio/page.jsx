@@ -19,6 +19,7 @@ import {
   Terminal
 } from 'lucide-react';
 
+import { ASCII_WIDTH, limitAsciiLines, limitFields } from '@/lib/limits';
 import { COLOR_THEMES } from '@/lib/presets';
 import { useClipboardCopy } from '@/lib/use-clipboard-copy';
 import { fetchGitHubUser } from '@/lib/github-api';
@@ -51,7 +52,7 @@ const INITIAL_STATE = {
     separator: '#6272a4',
     dots: ['#ff5555', '#f1fa8c', '#50fa7b']
   },
-  asciiWidth: 55,
+  asciiWidth: ASCII_WIDTH.default,
   customFontSize: 0,
   charSetKey: 'detailed',
   contrast: 1.2,
@@ -259,7 +260,7 @@ export default function StudioPage() {
           bgThreshold: state.bgThreshold,
           dither: state.dither
         });
-        if (isMounted) setAsciiLines(lines);
+        if (isMounted) setAsciiLines(limitAsciiLines(lines));
       } catch (e) {
         console.warn('ASCII rendering error:', e);
       }
@@ -411,7 +412,7 @@ export default function StudioPage() {
         ...prev,
         headerTitle: newTitle,
         headerSeparator: newSep,
-        fields: newFields
+        fields: limitFields(newFields)
       }));
 
       if (data.avatarUrl) {
@@ -790,7 +791,7 @@ export default function StudioPage() {
                 <FieldEditor
                   fields={state.fields}
                   onChangeFields={(newFields) =>
-                    setState((prev) => ({ ...prev, fields: newFields }))
+                    setState((prev) => ({ ...prev, fields: limitFields(newFields) }))
                   }
                 />
               </div>
