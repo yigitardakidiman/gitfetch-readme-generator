@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { FIELD_LIMITS } from '@/lib/limits';
 import { GripVertical, ArrowUp, ArrowDown, Trash2, Plus, Hash, Minus } from 'lucide-react';
 import { createFieldId } from '@/lib/studio-config';
 
@@ -9,6 +10,7 @@ export default function FieldEditor({ fields, onChangeFields }) {
   const [dragOverIndex, setDragOverIndex] = useState(null);
   const [focusIndex, setFocusIndex] = useState(null);
   const rowRefs = useRef({});
+  const atLimit = fields.length >= FIELD_LIMITS.count;
 
   useEffect(() => {
     if (focusIndex !== null && rowRefs.current[focusIndex]) {
@@ -115,7 +117,8 @@ export default function FieldEditor({ fields, onChangeFields }) {
           <button
             type="button"
             onClick={handleAddField}
-            className="bg-[#238636] hover:bg-[#2ea043] text-white font-bold px-2.5 py-1.5 rounded-md flex items-center gap-1 text-[11px] border border-[#3fb950]/40 transition-colors"
+            disabled={atLimit}
+            className="disabled:opacity-50 disabled:cursor-not-allowed bg-[#238636] hover:bg-[#2ea043] text-white font-bold px-2.5 py-1.5 rounded-md flex items-center gap-1 text-[11px] border border-[#3fb950]/40 transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Field</span>
@@ -123,7 +126,8 @@ export default function FieldEditor({ fields, onChangeFields }) {
           <button
             type="button"
             onClick={handleAddHeader}
-            className="bg-[#21262d] hover:bg-[#30363d] text-[#58a6ff] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1 text-[11px] border border-[#30363d] transition-colors"
+            disabled={atLimit}
+            className="disabled:opacity-50 disabled:cursor-not-allowed bg-[#21262d] hover:bg-[#30363d] text-[#58a6ff] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1 text-[11px] border border-[#30363d] transition-colors"
           >
             <Hash className="w-3 h-3" />
             <span>Section</span>
@@ -131,14 +135,15 @@ export default function FieldEditor({ fields, onChangeFields }) {
           <button
             type="button"
             onClick={handleAddSpace}
-            className="bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1 text-[11px] border border-[#30363d] transition-colors"
+            disabled={atLimit}
+            className="disabled:opacity-50 disabled:cursor-not-allowed bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] font-medium px-2.5 py-1.5 rounded-md flex items-center gap-1 text-[11px] border border-[#30363d] transition-colors"
           >
             <Minus className="w-3 h-3 text-[#8b949e]" />
             <span>Blank Line</span>
           </button>
         </div>
         <span className="text-[10px] text-[#8b949e] tabular-nums shrink-0">
-          {fields.length} rows
+          {fields.length}/{FIELD_LIMITS.count} rows
         </span>
       </div>
 
@@ -199,6 +204,7 @@ export default function FieldEditor({ fields, onChangeFields }) {
                   <input
                     type="text"
                     value={titleVal}
+                    maxLength={FIELD_LIMITS.value}
                     onChange={(e) => handleFieldChange(index, 'value', e.target.value, true)}
                     placeholder="Section Header Title"
                     className="flex-1 min-w-0 bg-[#0d1117] border border-[#30363d] rounded px-2 py-1 text-[#58a6ff] font-bold text-xs focus:outline-none focus:border-[#58a6ff]"
@@ -215,6 +221,7 @@ export default function FieldEditor({ fields, onChangeFields }) {
                   <input
                     type="text"
                     value={field.key}
+                    maxLength={FIELD_LIMITS.key}
                     onChange={(e) => handleFieldChange(index, 'key', e.target.value)}
                     placeholder="Key"
                     className="w-[38%] min-w-0 bg-[#0d1117] border border-[#30363d] rounded px-2 py-1 text-[#79c0ff] font-medium text-[11px] focus:outline-none focus:border-[#58a6ff]"
@@ -223,6 +230,7 @@ export default function FieldEditor({ fields, onChangeFields }) {
                   <input
                     type="text"
                     value={field.value}
+                    maxLength={FIELD_LIMITS.value}
                     onChange={(e) => handleFieldChange(index, 'value', e.target.value)}
                     placeholder="Value"
                     className="flex-1 min-w-0 bg-[#0d1117] border border-[#30363d] rounded px-2 py-1 text-[#c9d1d9] text-[11px] focus:outline-none focus:border-[#58a6ff]"

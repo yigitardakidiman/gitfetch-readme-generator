@@ -113,7 +113,7 @@ Kartı herhangi bir Markdown dosyasına doğrudan gömün:
 | `user` / `username` | — | GitHub kullanıcı adı |
 | `theme` | `dracula` | Hazır tema anahtarı (`dracula`, `cyberpunk`, `monokai`, `matrix`, `nord`, `solarized`, `amber`, `tokyonight`) |
 | `presetAscii` | — | Hazır ASCII sanatı (`octocat`, `tux`, `skull`, `neovim`, `coffee`) |
-| `asciiWidth` / `width` | `55` | ASCII art sütun genişliği (`10..200`) |
+| `asciiWidth` / `width` | `55` | ASCII art sütun genişliği (`20..140`) |
 | `fontSize` | otomatik | ASCII font boyutu (`4..20` px) |
 | `contrast` | `1.2` | Kontrast çarpanı (`0.3..3.0`) |
 | `brightness` | `0` | Parlaklık kaydırması (`-100..100`) |
@@ -364,7 +364,7 @@ Embed the card directly in any Markdown file:
 | `user` / `username` | — | GitHub username |
 | `theme` | `dracula` | Built‑in theme key (`dracula`, `cyberpunk`, `monokai`, `matrix`, `nord`, `solarized`, `amber`, `tokyonight`) |
 | `presetAscii` | — | Built‑in ASCII preset (`octocat`, `tux`, `skull`, `neovim`, `coffee`) |
-| `asciiWidth` / `width` | `55` | ASCII art column width (`10..200`) |
+| `asciiWidth` / `width` | `55` | ASCII art column width (`20..140`) |
 | `fontSize` | auto | ASCII font size (`4..20` px) |
 | `contrast` | `1.2` | Contrast multiplier (`0.3..3.0`) |
 | `brightness` | `0` | Brightness offset (`-100..100`) |

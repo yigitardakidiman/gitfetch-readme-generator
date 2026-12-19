@@ -4,17 +4,18 @@ import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines } from '@/lib/neofetch-builder';
 import { COLOR_THEMES } from '@/lib/presets';
 import { generateSvgCard } from '@/lib/svg-exporter';
+import { ASCII_LIMITS, FIELD_LIMITS, clampAsciiWidth, limitAsciiLines, limitFields } from '@/lib/limits';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 
 export const runtime = 'nodejs';
 
 const MAX_CONFIG_LENGTH = 65536;
-const MAX_ASCII_LINES = 200;
-const MAX_ASCII_LINE_LENGTH = 250;
-const MAX_FIELDS = 100;
-const MAX_KEY_LENGTH = 120;
-const MAX_VALUE_LENGTH = 400;
+const MAX_ASCII_LINES = ASCII_LIMITS.lines;
+const MAX_ASCII_LINE_LENGTH = ASCII_LIMITS.columns;
+const MAX_FIELDS = FIELD_LIMITS.count;
+const MAX_KEY_LENGTH = FIELD_LIMITS.key;
+const MAX_VALUE_LENGTH = FIELD_LIMITS.value;
 const MAX_TITLE_LENGTH = 120;
 const GITHUB_USERNAME_RE = /^[a-zA-Z0-9_-]{1,39}$/;
 
@@ -119,13 +120,8 @@ export async function GET(request) {
       : undefined;
   const configParam = searchParams.get('config');
 
-  const targetAsciiWidth = parseClampedNumber(
-    searchParams.get('asciiWidth') || searchParams.get('width'),
-    55,
-    10,
-    200,
-    true
-  );
+  const userWidthParam = searchParams.get('asciiWidth') || searchParams.get('width');
+  const targetAsciiWidth = clampAsciiWidth(userWidthParam);
 
   const edgeSharpenParam = parseOptionalClampedNumber(searchParams.get('edgeSharpen'), 0, 1, false);
   const contrastParam = parseOptionalClampedNumber(searchParams.get('contrast'), 0.3, 3.0, false);
@@ -321,9 +317,9 @@ export async function GET(request) {
   const animateTypewriter = typewriterParam === 'true' || typewriterParam === '1' || animateParam === 'true' || animateParam === '1';
 
   const separator = customSeparator || "-".repeat(title.length);
-  const statsLines = buildStatsLines(title, separator, [{ name: "", fields }]);
+  const statsLines = buildStatsLines(title, separator, [{ name: "", fields: limitFields(fields) }]);
 
-  const svgContent = generateSvgCard(asciiLines, statsLines, {
+  const svgContent = generateSvgCard(limitAsciiLines(asciiLines), statsLines, {
     themeKey,
     customTheme,
     fontSize,

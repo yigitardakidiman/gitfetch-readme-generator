@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { ASCII_WIDTH } from '@/lib/limits';
 import {
   RotateCcw,
   Upload,
@@ -138,7 +139,7 @@ export default function AsciiControls({
 
   const handleResetImageParams = () => {
     onChangeState({
-      asciiWidth: 55,
+      asciiWidth: ASCII_WIDTH.default,
       customFontSize: 0,
       charSetKey: 'detailed',
       contrast: 1.2,
@@ -417,8 +418,8 @@ export default function AsciiControls({
                 </div>
                 <input
                   type="range"
-                  min="20"
-                  max="140"
+                  min={ASCII_WIDTH.min}
+                  max={ASCII_WIDTH.max}
                   value={state.asciiWidth}
                   onChange={(e) => onChangeState({ asciiWidth: parseInt(e.target.value, 10) })}
                   className="w-full accent-[#58a6ff] cursor-pointer h-1.5 bg-[#0d1117] rounded-lg"
