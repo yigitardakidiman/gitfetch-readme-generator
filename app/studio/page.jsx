@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 
 import { COLOR_THEMES } from '@/lib/presets';
+import { useClipboardCopy } from '@/lib/use-clipboard-copy';
 import { fetchGitHubUser } from '@/lib/github-api';
 import { imageToAscii, getDefaultAsciiAvatar, analyzeImageElement } from '@/lib/ascii-engine';
 import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
@@ -132,7 +133,7 @@ export default function StudioPage() {
   const [asciiLines, setAsciiLines] = useState(getDefaultAsciiAvatar());
   const [currentImgElement, setCurrentImgElement] = useState(null);
   const [imagePreviewSrc, setImagePreviewSrc] = useState('');
-  const [toastMessage, setToastMessage] = useState('');
+  const [toast, setToast] = useState(null);
   const [ghInput, setGhInput] = useState('');
   const [isFetchingGh, setIsFetchingGh] = useState(false);
   const [activeStep, setActiveStep] = useState(1);
@@ -150,13 +151,13 @@ export default function StudioPage() {
     }
   };
 
-  const showToast = (msg) => {
-    setToastMessage(msg);
+  const showToast = (message, isError = false) => {
+    setToast({ message, isError });
     if (toastTimerRef.current) {
       clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = setTimeout(() => {
-      setToastMessage('');
+      setToast(null);
       toastTimerRef.current = null;
     }, 3000);
   };
@@ -169,6 +170,8 @@ export default function StudioPage() {
       revokeLastObjectUrl();
     };
   }, []);
+
+  const { copied, copy: copyToClipboard } = useClipboardCopy(showToast);
 
   // Hydrate saved draft from localStorage and apply ?theme= query param
   useEffect(() => {
@@ -528,8 +531,7 @@ export default function StudioPage() {
     ]);
     const merged = mergeSideBySide(asciiLines, statsLines);
     const md = buildMarkdownCodeBlock(merged);
-    navigator.clipboard.writeText(md);
-    showToast('Markdown code block copied!');
+    return copyToClipboard(md, 'markdown', 'Markdown code block copied!');
   };
 
   const handleMatchSeparator = (char = '-') => {
@@ -546,6 +548,7 @@ export default function StudioPage() {
     <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#0d1117] text-[#c9d1d9] font-mono">
       <Header
         onQuickCopy={handleQuickCopy}
+        copiedMd={copied === 'markdown'}
         onExportJson={handleExportJson}
         onImportJson={handleImportJson}
         currentTitle={state.headerTitle}
@@ -999,15 +1002,20 @@ export default function StudioPage() {
             onToggleLinkDock={(enabled) =>
               setState((prev) => ({ ...prev, includeLinkDock: enabled }))
             }
+            copied={copied}
+            copyToClipboard={copyToClipboard}
           />
         </main>
       </div>
 
       {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-5 right-5 bg-[#161b22] text-white font-mono text-xs px-4 py-2.5 rounded-md shadow-2xl z-50 flex items-center gap-2.5 border border-[#3fb950]/50 animate-fadeIn">
-          <span className="w-2 h-2 rounded-full bg-[#3fb950]" />
-          <span>{toastMessage}</span>
+      {toast && (
+        <div
+          role={toast.isError ? 'alert' : 'status'}
+          className={`fixed bottom-5 right-5 bg-[#161b22] text-white font-mono text-xs px-4 py-2.5 rounded-md shadow-2xl z-50 flex items-center gap-2.5 border animate-fadeIn ${toast.isError ? 'border-[#f85149]/50' : 'border-[#3fb950]/50'}`}
+        >
+          <span className={`w-2 h-2 rounded-full ${toast.isError ? 'bg-[#f85149]' : 'bg-[#3fb950]'}`} />
+          <span>{toast.message}</span>
         </div>
       )}
     </div>

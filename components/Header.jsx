@@ -2,22 +2,14 @@
 
 import Link from 'next/link';
 import { ArrowLeft, Download, Upload, Copy, Check, Terminal } from 'lucide-react';
-import { useState } from 'react';
 
 export default function Header({
   onQuickCopy,
+  copiedMd,
   onExportJson,
   onImportJson,
   currentTitle
 }) {
-  const [copiedMd, setCopiedMd] = useState(false);
-
-  const handleCopyClick = () => {
-    if (onQuickCopy) onQuickCopy();
-    setCopiedMd(true);
-    setTimeout(() => setCopiedMd(false), 2000);
-  };
-
   return (
     <header className="h-14 shrink-0 flex items-center justify-between px-4 lg:px-6 border-b border-[#30363d] bg-[#161b22] z-40 font-mono select-none">
       {/* Left: Brand & Breadcrumb */}
@@ -76,7 +68,7 @@ export default function Header({
 
         <button
           type="button"
-          onClick={handleCopyClick}
+          onClick={onQuickCopy}
           className="bg-[#238636] hover:bg-[#2ea043] active:scale-[0.99] text-white text-xs font-bold px-3.5 py-1.5 rounded-md border border-[#3fb950]/40 shadow-sm flex items-center gap-1.5 transition-all"
         >
           {copiedMd ? (
