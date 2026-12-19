@@ -28,7 +28,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 
-const DEFAULT_ORIGIN = 'https://gitfetch-readme-generator.vercel.app';
+const DEFAULT_ORIGIN = 'https://gitfetch.kidiman.com';
 
 export default function PreviewPanel({
   state,

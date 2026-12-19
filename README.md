@@ -7,11 +7,11 @@
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://gitfetch-readme-generator.vercel.app/)
+[![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://gitfetch.kidiman.com/)
 
 **English** · [Türkçe](README.tr.md)
 
-[**Open the Studio →**](https://gitfetch-readme-generator.vercel.app/studio)
+[**Open the Studio →**](https://gitfetch.kidiman.com/studio)
 
 </div>
 
@@ -31,10 +31,10 @@
 Paste this into your profile `README.md` and replace `USERNAME`:
 
 ```markdown
-![GitFetch](https://gitfetch-readme-generator.vercel.app/api/svg?user=USERNAME&theme=matrix)
+![GitFetch](https://gitfetch.kidiman.com/api/svg?user=USERNAME&theme=matrix)
 ```
 
-No image exports, no build step: the card is rendered on request. For full control over the ASCII art, fields and colors, use the [Studio](https://gitfetch-readme-generator.vercel.app/studio) and copy the embed code it generates.
+No image exports, no build step: the card is rendered on request. For full control over the ASCII art, fields and colors, use the [Studio](https://gitfetch.kidiman.com/studio) and copy the embed code it generates.
 
 ## ✨ Features
 
@@ -50,7 +50,7 @@ No image exports, no build step: the card is rendered on request. For full contr
 
 ### Studio
 
-Open [`/studio`](https://gitfetch-readme-generator.vercel.app/studio) and follow the 4 steps:
+Open [`/studio`](https://gitfetch.kidiman.com/studio) and follow the 4 steps:
 
 1. **Profile:** enter your GitHub username to import your avatar and stats.
 2. **ASCII Art:** tune width, contrast, edge sharpening, dithering and the character set.
@@ -60,7 +60,7 @@ Open [`/studio`](https://gitfetch-readme-generator.vercel.app/studio) and follow
 ### SVG API
 
 ```markdown
-![GitFetch](https://gitfetch-readme-generator.vercel.app/api/svg?user=USERNAME&theme=dracula&asciiWidth=55)
+![GitFetch](https://gitfetch.kidiman.com/api/svg?user=USERNAME&theme=dracula&asciiWidth=55)
 ```
 
 <details>
@@ -100,8 +100,8 @@ GitHub disables links inside SVGs embedded with `<img>`. The Studio therefore tu
 
 ```html
 <p align="left">
-  <img src="https://gitfetch-readme-generator.vercel.app/api/svg?user=USERNAME&theme=dracula" alt="GitFetch Terminal" /><br />
-  <a href="https://your-portfolio.dev"><img src="https://gitfetch-readme-generator.vercel.app/api/badge?label=Website&theme=dracula" alt="Website" /></a>
+  <img src="https://gitfetch.kidiman.com/api/svg?user=USERNAME&theme=dracula" alt="GitFetch Terminal" /><br />
+  <a href="https://your-portfolio.dev"><img src="https://gitfetch.kidiman.com/api/badge?label=Website&theme=dracula" alt="Website" /></a>
 </p>
 ```
 
