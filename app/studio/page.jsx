@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Header from '@/components/Header';
 import AsciiControls from '@/components/AsciiControls';
 import FieldEditor from '@/components/FieldEditor';
@@ -13,17 +13,23 @@ import {
   ListTree,
   Palette,
   Github,
-  Sparkles,
   RotateCcw,
   Check,
   Wand2,
   Terminal
 } from 'lucide-react';
 
-import { PRESETS, COLOR_THEMES } from '@/lib/presets';
+import { COLOR_THEMES } from '@/lib/presets';
 import { fetchGitHubUser } from '@/lib/github-api';
-import { imageToAscii, getDefaultAsciiAvatar } from '@/lib/ascii-engine';
+import { imageToAscii, getDefaultAsciiAvatar, analyzeImageElement } from '@/lib/ascii-engine';
+import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines, mergeSideBySide, buildMarkdownCodeBlock } from '@/lib/neofetch-builder';
+import {
+  STUDIO_DRAFT_STORAGE_KEY,
+  ensureFieldIds,
+  stripFieldIds,
+  sanitizeStudioConfig
+} from '@/lib/studio-config';
 
 const INITIAL_STATE = {
   headerTitle: 'username@github',
@@ -31,6 +37,7 @@ const INITIAL_STATE = {
   animateCursor: true,
   animateTypewriter: true,
   animateFade: false,
+  includeLinkDock: true,
   themeKey: 'dracula',
   customThemeEnabled: false,
   customTheme: {
@@ -47,36 +54,42 @@ const INITIAL_STATE = {
   customFontSize: 0,
   charSetKey: 'detailed',
   contrast: 1.2,
+  brightness: 0,
   invert: false,
   autoEnhance: true,
+  autoCrop: true,
   edgeSharpen: 0.4,
   bgThreshold: 0,
   dither: false,
-  fields: [
-    { key: 'OS', value: 'Windows 11, macOS 15, Linux' },
-    { key: 'Uptime', value: '3 years, 5 months, 12 days' },
-    { key: 'Host', value: 'Full-Stack Developer / Open Source' },
-    { key: 'Kernel', value: 'Software Engineer & Tech Creator' },
-    { key: 'IDE', value: 'VSCode 1.96.0, Antigravity' },
-    { key: '', value: '' },
-    { key: 'Languages.Programming', value: 'TypeScript, Python, Rust, Go' },
-    { key: 'Languages.Computer', value: 'HTML, CSS, SQL, JSON, YAML' },
-    { key: 'Languages.Real', value: 'English, Turkish' },
-    { key: '', value: '' },
-    { key: 'Hobbies.Software', value: 'Open Source, Game Dev, AI/ML' },
-    { key: 'Hobbies.Hardware', value: 'Custom Keyboards, 3D Printing' },
-    { key: '', value: '' },
-    { key: 'SECTION: Contact', value: 'Contact' },
-    { key: 'Email', value: 'developer@example.com' },
-    { key: 'Website', value: 'https://your-portfolio.dev' },
-    { key: 'LinkedIn', value: '/in/your-profile' },
-    { key: 'Twitter/X', value: '@your-handle' },
-    { key: 'Location', value: 'Earth' },
-    { key: '', value: '' },
-    { key: 'SECTION: GitHub Stats', value: 'GitHub Stats' },
-    { key: 'Repos', value: '42 | Stars: 128' },
-    { key: 'Followers', value: '256 | Following: 48' }
-  ]
+  activeAsciiPreset: 'default',
+  fields: ensureFieldIds(
+    [
+      { key: 'OS', value: 'Windows 11, macOS 15, Linux' },
+      { key: 'Uptime', value: '3 years, 5 months, 12 days' },
+      { key: 'Host', value: 'Full-Stack Developer / Open Source' },
+      { key: 'Kernel', value: 'Software Engineer & Tech Creator' },
+      { key: 'IDE', value: 'VSCode 1.96.0, Antigravity' },
+      { key: '', value: '' },
+      { key: 'Languages.Programming', value: 'TypeScript, Python, Rust, Go' },
+      { key: 'Languages.Computer', value: 'HTML, CSS, SQL, JSON, YAML' },
+      { key: 'Languages.Real', value: 'English, Turkish' },
+      { key: '', value: '' },
+      { key: 'Hobbies.Software', value: 'Open Source, Game Dev, AI/ML' },
+      { key: 'Hobbies.Hardware', value: 'Custom Keyboards, 3D Printing' },
+      { key: '', value: '' },
+      { key: 'SECTION: Contact', value: 'Contact' },
+      { key: 'Email', value: 'developer@example.com' },
+      { key: 'Website', value: 'https://your-portfolio.dev' },
+      { key: 'LinkedIn', value: '/in/your-profile' },
+      { key: 'Twitter/X', value: '@your-handle' },
+      { key: 'Location', value: 'Earth' },
+      { key: '', value: '' },
+      { key: 'SECTION: GitHub Stats', value: 'GitHub Stats' },
+      { key: 'Repos', value: '42 | Stars: 128' },
+      { key: 'Followers', value: '256 | Following: 48' }
+    ],
+    'init'
+  )
 };
 
 const NAV_ITEMS = [
@@ -84,8 +97,8 @@ const NAV_ITEMS = [
     id: 1,
     key: 'profile',
     label: 'Profile',
-    title: 'Profile & Templates',
-    subtitle: 'Import GitHub data, pick a template, or edit header',
+    title: 'Profile & Header',
+    subtitle: 'Import GitHub profile data or customize terminal header',
     icon: User
   },
   {
@@ -93,7 +106,7 @@ const NAV_ITEMS = [
     key: 'ascii',
     label: 'ASCII',
     title: 'ASCII Art Engine',
-    subtitle: 'Convert avatar images or choose built-in vector art',
+    subtitle: 'Convert images to ASCII art or edit raw ASCII text',
     icon: Cpu
   },
   {
@@ -118,31 +131,112 @@ export default function StudioPage() {
   const [state, setState] = useState(INITIAL_STATE);
   const [asciiLines, setAsciiLines] = useState(getDefaultAsciiAvatar());
   const [currentImgElement, setCurrentImgElement] = useState(null);
+  const [imagePreviewSrc, setImagePreviewSrc] = useState('');
   const [toastMessage, setToastMessage] = useState('');
   const [ghInput, setGhInput] = useState('');
   const [isFetchingGh, setIsFetchingGh] = useState(false);
   const [activeStep, setActiveStep] = useState(1);
   const [lastFetchedAvatarUrl, setLastFetchedAvatarUrl] = useState('');
-  const [activePresetName, setActivePresetName] = useState('neofetch');
+  const [hasHydratedDraft, setHasHydratedDraft] = useState(false);
+  const [autoOptimizeLabel, setAutoOptimizeLabel] = useState('');
+
+  const toastTimerRef = useRef(null);
+  const objectUrlRef = useRef(null);
+
+  const revokeLastObjectUrl = () => {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+  };
 
   const showToast = (msg) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 3000);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage('');
+      toastTimerRef.current = null;
+    }, 3000);
   };
 
-  // Apply ?theme= query param when navigating from Landing Page theme selector
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+      revokeLastObjectUrl();
+    };
+  }, []);
+
+  // Hydrate saved draft from localStorage and apply ?theme= query param
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    let nextPatch = null;
+    let nextAsciiLines = null;
+
+    try {
+      const rawDraft = localStorage.getItem(STUDIO_DRAFT_STORAGE_KEY);
+      if (rawDraft) {
+        const parsed = JSON.parse(rawDraft);
+        const sanitized = sanitizeStudioConfig(parsed);
+        if (sanitized) {
+          nextPatch = sanitized.statePatch;
+          nextAsciiLines = sanitized.asciiLines;
+        }
+      }
+    } catch (_) {}
+
     const params = new URLSearchParams(window.location.search);
     const themeParam = params.get('theme');
     if (themeParam && COLOR_THEMES[themeParam]) {
-      setState((prev) => ({
-        ...prev,
+      nextPatch = {
+        ...(nextPatch || {}),
         themeKey: themeParam,
         customThemeEnabled: false
+      };
+    }
+
+    if (nextPatch) {
+      setState((prev) => ({
+        ...prev,
+        ...nextPatch,
+        customTheme: nextPatch.customTheme
+          ? { ...prev.customTheme, ...nextPatch.customTheme }
+          : prev.customTheme
       }));
     }
+
+    if (nextAsciiLines && nextAsciiLines.length > 0) {
+      setAsciiLines(nextAsciiLines);
+    } else if (
+      nextPatch?.activeAsciiPreset &&
+      Object.prototype.hasOwnProperty.call(PRESET_ASCII_LIBRARY, nextPatch.activeAsciiPreset)
+    ) {
+      setAsciiLines(PRESET_ASCII_LIBRARY[nextPatch.activeAsciiPreset].lines);
+    }
+
+    setHasHydratedDraft(true);
   }, []);
+
+  // Auto-save Studio draft to localStorage (debounced)
+  useEffect(() => {
+    if (!hasHydratedDraft || typeof window === 'undefined') return;
+    const timer = setTimeout(() => {
+      try {
+        const { animTrigger, ...exportableState } = state;
+        const payload = {
+          ...exportableState,
+          fields: stripFieldIds(exportableState.fields),
+          asciiLines
+        };
+        localStorage.setItem(STUDIO_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [hasHydratedDraft, state, asciiLines]);
 
   // Re-render ASCII whenever parameters change (debounced for smooth 60fps slider dragging)
   useEffect(() => {
@@ -154,8 +248,10 @@ export default function StudioPage() {
           width: state.asciiWidth,
           charSetKey: state.charSetKey,
           contrast: state.contrast,
+          brightness: state.brightness || 0,
           invert: state.invert,
           autoEnhance: state.autoEnhance,
+          autoCrop: state.autoCrop !== false,
           edgeSharpen: state.edgeSharpen,
           bgThreshold: state.bgThreshold,
           dither: state.dither
@@ -175,22 +271,57 @@ export default function StudioPage() {
     state.asciiWidth,
     state.charSetKey,
     state.contrast,
+    state.brightness,
     state.invert,
     state.autoEnhance,
+    state.autoCrop,
     state.edgeSharpen,
     state.bgThreshold,
     state.dither
   ]);
 
-  const handleImageLoaded = async (src) => {
+  const applyAutoOptimizeToImage = (imgEl, sourceType = null) => {
+    if (!imgEl) return;
     try {
+      const result = analyzeImageElement(imgEl);
+      if (result && result.params) {
+        setState((prev) => ({
+          ...prev,
+          ...result.params,
+          ...(sourceType ? { activeAsciiPreset: sourceType } : {})
+        }));
+        const label = result.label || 'Balanced Portrait';
+        setAutoOptimizeLabel(label);
+        showToast(`Auto-optimized: ${label}`);
+        return;
+      }
+    } catch (err) {
+      console.warn('Auto-optimize analysis fallback:', err);
+    }
+    if (sourceType) {
+      setState((prev) => ({ ...prev, activeAsciiPreset: sourceType }));
+    }
+    showToast('Image converted to ASCII');
+  };
+
+  const handleAutoOptimize = () => {
+    if (currentImgElement) {
+      applyAutoOptimizeToImage(currentImgElement);
+    }
+  };
+
+  const handleImageLoaded = async (src, sourceType = 'custom') => {
+    try {
+      revokeLastObjectUrl();
       let finalSrc = src;
       if (typeof src === 'string' && src.startsWith('http')) {
         try {
           const res = await fetch(src, { mode: 'cors' });
           if (res.ok) {
             const blob = await res.blob();
-            finalSrc = URL.createObjectURL(blob);
+            const objUrl = URL.createObjectURL(blob);
+            objectUrlRef.current = objUrl;
+            finalSrc = objUrl;
           }
         } catch (_) {}
       }
@@ -198,11 +329,16 @@ export default function StudioPage() {
       img.crossOrigin = 'anonymous';
       img.onload = () => {
         setCurrentImgElement(img);
-        showToast('Image converted to ASCII!');
+        setImagePreviewSrc(finalSrc);
+        applyAutoOptimizeToImage(img, sourceType);
       };
       img.onerror = () => {
         const fallbackImg = new Image();
-        fallbackImg.onload = () => setCurrentImgElement(fallbackImg);
+        fallbackImg.onload = () => {
+          setCurrentImgElement(fallbackImg);
+          setImagePreviewSrc(src);
+          applyAutoOptimizeToImage(fallbackImg, sourceType);
+        };
         fallbackImg.onerror = () => showToast('Could not load image from source.');
         fallbackImg.src = src;
       };
@@ -213,35 +349,23 @@ export default function StudioPage() {
     }
   };
 
-  const handleSelectPresetAscii = (presetLines) => {
+  const handleChangeRawAscii = (nextLines) => {
+    revokeLastObjectUrl();
     setCurrentImgElement(null);
-    setAsciiLines(presetLines);
-    showToast('ASCII preset loaded!');
+    setImagePreviewSrc('');
+    setAutoOptimizeLabel('');
+    setAsciiLines(nextLines);
+    setState((prev) => ({ ...prev, activeAsciiPreset: 'custom' }));
   };
 
-  const handleSelectPreset = (presetKey) => {
-    const preset = PRESETS[presetKey];
-    if (!preset) return;
-
-    const flatFields = [];
-    preset.sections.forEach((sec) => {
-      if (sec.name) {
-        flatFields.push({ key: `SECTION: ${sec.name}`, value: sec.name });
-      }
-      sec.fields.forEach((f) => flatFields.push({ ...f }));
-    });
-
-    setActivePresetName(presetKey);
-    setState((prev) => ({
-      ...prev,
-      headerTitle: preset.title,
-      headerSeparator: preset.separator,
-      themeKey: preset.theme,
-      customThemeEnabled: false,
-      fields: flatFields
-    }));
-
-    showToast(`Template applied: ${preset.name}`);
+  const handleResetDefaultAscii = () => {
+    revokeLastObjectUrl();
+    setCurrentImgElement(null);
+    setImagePreviewSrc('');
+    setAutoOptimizeLabel('');
+    setAsciiLines(getDefaultAsciiAvatar());
+    setState((prev) => ({ ...prev, activeAsciiPreset: 'default' }));
+    showToast('Default ASCII portrait restored');
   };
 
   const handleFetchGitHub = async () => {
@@ -253,7 +377,7 @@ export default function StudioPage() {
       const newTitle = `${data.username}@github`;
       const newSep = '-'.repeat(newTitle.length);
 
-      const newFields = [
+      const newFields = ensureFieldIds([
         { key: 'OS', value: 'Windows 11, macOS 15, Linux' },
         { key: 'Uptime', value: data.uptime },
         { key: 'Host', value: data.company },
@@ -278,7 +402,7 @@ export default function StudioPage() {
         { key: 'SECTION: GitHub Stats', value: 'GitHub Stats' },
         { key: 'Repos', value: `${data.publicRepos} | Stars: ${data.stars}` },
         { key: 'Followers', value: `${data.followers} | Following: ${data.following}` }
-      ];
+      ]);
 
       setState((prev) => ({
         ...prev,
@@ -289,7 +413,7 @@ export default function StudioPage() {
 
       if (data.avatarUrl) {
         setLastFetchedAvatarUrl(data.avatarUrl);
-        handleImageLoaded(data.avatarUrl);
+        handleImageLoaded(data.avatarUrl, 'github');
       }
 
       showToast(`Imported GitHub profile: @${data.username}`);
@@ -314,7 +438,7 @@ export default function StudioPage() {
         }
       }
       if (targetUrl) {
-        await handleImageLoaded(targetUrl);
+        await handleImageLoaded(targetUrl, 'github');
         showToast(`@${username} avatar restored!`);
       } else {
         showToast('GitHub avatar not found.');
@@ -326,10 +450,18 @@ export default function StudioPage() {
   };
 
   const handleExportJson = () => {
-    const dataStr =
-      'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+    const { animTrigger, ...exportableState } = state;
+    const payload = {
+      ...exportableState,
+      fields: stripFieldIds(exportableState.fields),
+      asciiLines
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8'
+    });
+    const url = URL.createObjectURL(blob);
     const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', dataStr);
+    downloadAnchor.setAttribute('href', url);
     downloadAnchor.setAttribute(
       'download',
       `gitfetch_config_${state.headerTitle.split('@')[0] || 'profile'}.json`
@@ -337,24 +469,57 @@ export default function StudioPage() {
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+    URL.revokeObjectURL(url);
     showToast('JSON configuration exported!');
   };
 
   const handleImportJson = (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        try {
-          const parsed = JSON.parse(evt.target.result);
-          setState((prev) => ({ ...prev, ...parsed }));
-          showToast('JSON configuration imported!');
-        } catch (err) {
+    e.target.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const parsed = JSON.parse(evt.target.result);
+        const sanitized = sanitizeStudioConfig(parsed);
+        if (!sanitized) {
           showToast('Invalid JSON configuration file.');
+          return;
         }
-      };
-      reader.readAsText(file);
-    }
+
+        const { statePatch, asciiLines: importedAscii } = sanitized;
+        setState((prev) => ({
+          ...prev,
+          ...statePatch,
+          customTheme: statePatch.customTheme
+            ? { ...prev.customTheme, ...statePatch.customTheme }
+            : prev.customTheme
+        }));
+
+        if (importedAscii && importedAscii.length > 0) {
+          revokeLastObjectUrl();
+          setCurrentImgElement(null);
+          setImagePreviewSrc('');
+          setAutoOptimizeLabel('');
+          setAsciiLines(importedAscii);
+        } else if (
+          statePatch.activeAsciiPreset &&
+          Object.prototype.hasOwnProperty.call(PRESET_ASCII_LIBRARY, statePatch.activeAsciiPreset)
+        ) {
+          revokeLastObjectUrl();
+          setCurrentImgElement(null);
+          setImagePreviewSrc('');
+          setAutoOptimizeLabel('');
+          setAsciiLines(PRESET_ASCII_LIBRARY[statePatch.activeAsciiPreset].lines);
+        }
+
+        showToast('JSON configuration imported!');
+      } catch (err) {
+        showToast('Invalid JSON configuration file.');
+      }
+    };
+    reader.readAsText(file);
   };
 
   const handleQuickCopy = () => {
@@ -383,7 +548,6 @@ export default function StudioPage() {
         onQuickCopy={handleQuickCopy}
         onExportJson={handleExportJson}
         onImportJson={handleImportJson}
-        onSelectPreset={handleSelectPreset}
         currentTitle={state.headerTitle}
       />
 
@@ -443,8 +607,16 @@ export default function StudioPage() {
             <button
               type="button"
               onClick={() => {
+                try {
+                  localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
+                } catch (_) {}
+                revokeLastObjectUrl();
+                setLastFetchedAvatarUrl('');
+                setGhInput('');
+                setAutoOptimizeLabel('');
                 setState(INITIAL_STATE);
                 setCurrentImgElement(null);
+                setImagePreviewSrc('');
                 setAsciiLines(getDefaultAsciiAvatar());
                 showToast('Studio reset to default state');
               }}
@@ -586,52 +758,6 @@ export default function StudioPage() {
                     />
                   </div>
                 </div>
-
-                {/* Starter Templates */}
-                <div className="bg-[#161b22] border border-[#30363d] rounded-lg p-3.5 flex flex-col gap-2.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#c9d1d9] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#58a6ff]" />
-                    Starter Card Templates
-                  </span>
-                  <p className="text-[11px] text-[#8b949e]">
-                    Load a pre-configured field layout and matching color theme:
-                  </p>
-
-                  <div className="flex flex-col gap-2 mt-0.5">
-                    {Object.entries(PRESETS).map(([key, preset]) => {
-                      const isSelected = activePresetName === key;
-                      const presetTheme = COLOR_THEMES[preset.theme] || COLOR_THEMES.dracula;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => handleSelectPreset(key)}
-                          className={`flex items-center justify-between p-2.5 rounded-md border text-left transition-all ${
-                            isSelected
-                              ? 'bg-[#58a6ff]/15 border-[#58a6ff] text-white'
-                              : 'bg-[#0d1117] border-[#30363d] text-[#c9d1d9] hover:border-[#8b949e]'
-                          }`}
-                        >
-                          <div className="flex flex-col gap-0.5 min-w-0">
-                            <span className="font-bold text-xs truncate">{preset.name}</span>
-                            <span className="text-[10px] text-[#8b949e] font-mono">
-                              {preset.title} • {presetTheme.name}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0 ml-2">
-                            {presetTheme.dots.map((dot, idx) => (
-                              <span
-                                key={idx}
-                                className="w-2.5 h-2.5 rounded-full"
-                                style={{ backgroundColor: dot }}
-                              />
-                            ))}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
               </div>
             )}
 
@@ -640,11 +766,17 @@ export default function StudioPage() {
               <div className="animate-fadeIn">
                 <AsciiControls
                   state={state}
+                  asciiLines={asciiLines}
                   onChangeState={(partial) => setState((prev) => ({ ...prev, ...partial }))}
                   onImageLoaded={handleImageLoaded}
-                  onSelectPresetAscii={handleSelectPresetAscii}
                   onRestoreGitHubAvatar={handleRestoreGitHubAvatar}
+                  onChangeRawAscii={handleChangeRawAscii}
+                  onResetDefaultAscii={handleResetDefaultAscii}
+                  onAutoOptimize={handleAutoOptimize}
+                  onClearAutoOptimizeLabel={() => setAutoOptimizeLabel('')}
+                  autoOptimizeLabel={autoOptimizeLabel}
                   hasCustomImage={Boolean(currentImgElement)}
+                  imagePreviewSrc={imagePreviewSrc}
                 />
               </div>
             )}
@@ -861,7 +993,13 @@ export default function StudioPage() {
           data-lenis-prevent
           className="flex-1 flex flex-col min-w-0 p-3 sm:p-4 lg:p-5 bg-[#0d1117] overflow-y-auto"
         >
-          <PreviewPanel state={{ ...state, asciiLines }} onShowToast={showToast} />
+          <PreviewPanel
+            state={{ ...state, asciiLines }}
+            onShowToast={showToast}
+            onToggleLinkDock={(enabled) =>
+              setState((prev) => ({ ...prev, includeLinkDock: enabled }))
+            }
+          />
         </main>
       </div>
 

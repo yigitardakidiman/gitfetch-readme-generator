@@ -438,8 +438,8 @@ export default function LandingPage() {
                 Can I upload a custom image or logo instead of my GitHub avatar?
               </h3>
               <p className="text-sm text-[#9ca3af] leading-relaxed">
-                Yes. Drop any PNG, JPG, or WebP image into the Studio ASCII panel—or pick from
-                built-in vector presets like Octocat, Linux Tux, Neovim, and Cyberpunk Skull.
+                Yes. Drop, browse, or paste (Ctrl+V) any PNG, JPG, or WebP image into the Studio
+                ASCII panel—or edit and paste raw ASCII art directly.
               </p>
             </div>
 
