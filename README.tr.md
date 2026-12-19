@@ -7,11 +7,11 @@
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://gitfetch-readme-generator.vercel.app/)
+[![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://gitfetch.kidiman.com/)
 
 [English](README.md) · **Türkçe**
 
-[**Studio'yu aç →**](https://gitfetch-readme-generator.vercel.app/studio)
+[**Studio'yu aç →**](https://gitfetch.kidiman.com/studio)
 
 </div>
 
@@ -31,10 +31,10 @@
 Aşağıdaki satırı profil `README.md` dosyanıza yapıştırın ve `KULLANICI_ADI` kısmını değiştirin:
 
 ```markdown
-![GitFetch](https://gitfetch-readme-generator.vercel.app/api/svg?user=KULLANICI_ADI&theme=matrix)
+![GitFetch](https://gitfetch.kidiman.com/api/svg?user=KULLANICI_ADI&theme=matrix)
 ```
 
-Görsel dışa aktarma yok, build adımı yok: kart her istekte yeniden oluşturulur. ASCII art, alanlar ve renkler üzerinde tam kontrol için [Studio'yu](https://gitfetch-readme-generator.vercel.app/studio) kullanın ve ürettiği gömme kodunu kopyalayın.
+Görsel dışa aktarma yok, build adımı yok: kart her istekte yeniden oluşturulur. ASCII art, alanlar ve renkler üzerinde tam kontrol için [Studio'yu](https://gitfetch.kidiman.com/studio) kullanın ve ürettiği gömme kodunu kopyalayın.
 
 ## ✨ Özellikler
 
@@ -50,7 +50,7 @@ Görsel dışa aktarma yok, build adımı yok: kart her istekte yeniden oluştur
 
 ### Studio
 
-[`/studio`](https://gitfetch-readme-generator.vercel.app/studio) adresini açın ve 4 adımı izleyin:
+[`/studio`](https://gitfetch.kidiman.com/studio) adresini açın ve 4 adımı izleyin:
 
 1. **Profil:** GitHub kullanıcı adınızı girerek avatarınızı ve istatistiklerinizi içe aktarın.
 2. **ASCII Art:** genişlik, kontrast, kenar keskinleştirme, dithering ve karakter setini ayarlayın.
@@ -60,7 +60,7 @@ Görsel dışa aktarma yok, build adımı yok: kart her istekte yeniden oluştur
 ### SVG API
 
 ```markdown
-![GitFetch](https://gitfetch-readme-generator.vercel.app/api/svg?user=KULLANICI_ADI&theme=dracula&asciiWidth=55)
+![GitFetch](https://gitfetch.kidiman.com/api/svg?user=KULLANICI_ADI&theme=dracula&asciiWidth=55)
 ```
 
 <details>
@@ -100,8 +100,8 @@ GitHub, `<img>` ile gömülen SVG'lerin içindeki bağlantıları devre dışı 
 
 ```html
 <p align="left">
-  <img src="https://gitfetch-readme-generator.vercel.app/api/svg?user=KULLANICI_ADI&theme=dracula" alt="GitFetch Terminal" /><br />
-  <a href="https://your-portfolio.dev"><img src="https://gitfetch-readme-generator.vercel.app/api/badge?label=Website&theme=dracula" alt="Website" /></a>
+  <img src="https://gitfetch.kidiman.com/api/svg?user=KULLANICI_ADI&theme=dracula" alt="GitFetch Terminal" /><br />
+  <a href="https://your-portfolio.dev"><img src="https://gitfetch.kidiman.com/api/badge?label=Website&theme=dracula" alt="Website" /></a>
 </p>
 ```
 
