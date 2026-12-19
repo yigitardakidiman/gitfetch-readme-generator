@@ -54,9 +54,14 @@ function encodeBase64Url(obj) {
   }
 }
 
-export default function PreviewPanel({ state, onShowToast, onToggleLinkDock }) {
+export default function PreviewPanel({
+  state,
+  onShowToast,
+  onToggleLinkDock,
+  copied,
+  copyToClipboard
+}) {
   const [activeTab, setActiveTab] = useState('svg'); // 'svg' | 'terminal' | 'markdown' | 'api'
-  const [copied, setCopied] = useState('');
   const [isPlayingAnim, setIsPlayingAnim] = useState(false);
   const [animRunId, setAnimRunId] = useState(0);
   const [canvasBgMode, setCanvasBgMode] = useState('dark'); // 'dark' | 'light'
@@ -315,13 +320,6 @@ export default function PreviewPanel({ state, onShowToast, onToggleLinkDock }) {
       includeLinkDock
     ]
   );
-
-  const copyToClipboard = (text, type) => {
-    navigator.clipboard.writeText(text);
-    setCopied(type);
-    if (onShowToast) onShowToast(`${type} copied to clipboard!`);
-    setTimeout(() => setCopied(''), 2000);
-  };
 
   const handleDownloadSvg = () => {
     const blob = new Blob([exportSvgCode], { type: 'image/svg+xml;charset=utf-8' });
