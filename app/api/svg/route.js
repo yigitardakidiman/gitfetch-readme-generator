@@ -1,12 +1,47 @@
 import { fetchGitHubUser } from '@/lib/github-api';
-import { getDefaultAsciiAvatar, rgbaToAscii } from '@/lib/ascii-engine';
+import { analyzeImageForAscii, CHAR_SETS, getDefaultAsciiAvatar, rgbaToAscii } from '@/lib/ascii-engine';
 import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines } from '@/lib/neofetch-builder';
+import { COLOR_THEMES } from '@/lib/presets';
 import { generateSvgCard } from '@/lib/svg-exporter';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 
 export const runtime = 'nodejs';
+
+const MAX_CONFIG_LENGTH = 65536;
+const MAX_ASCII_LINES = 200;
+const MAX_ASCII_LINE_LENGTH = 250;
+const MAX_FIELDS = 100;
+const MAX_KEY_LENGTH = 120;
+const MAX_VALUE_LENGTH = 400;
+const MAX_TITLE_LENGTH = 120;
+const GITHUB_USERNAME_RE = /^[a-zA-Z0-9_-]{1,39}$/;
+
+function parseClampedNumber(raw, defaultVal, min, max, isInt = false) {
+  if (raw === null || raw === undefined || raw === '') return defaultVal;
+  const parsed = isInt ? parseInt(raw, 10) : parseFloat(raw);
+  if (!Number.isFinite(parsed)) return defaultVal;
+  return Math.min(max, Math.max(min, parsed));
+}
+
+function parseOptionalClampedNumber(raw, min, max, isInt = false) {
+  if (raw === null || raw === undefined || raw === '') return undefined;
+  const parsed = isInt ? parseInt(raw, 10) : parseFloat(raw);
+  if (!Number.isFinite(parsed)) return undefined;
+  return Math.min(max, Math.max(min, parsed));
+}
+
+function sanitizeSingleLine(value, maxLen) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[\r\n]/g, ' ').slice(0, maxLen);
+}
+
+function sanitizeUsername(raw) {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.trim().replace(/^@/, '');
+  return GITHUB_USERNAME_RE.test(cleaned) ? cleaned : null;
+}
 
 async function fetchAvatarAscii(avatarUrl, width = 54, asciiOptions = {}) {
   try {
@@ -46,13 +81,19 @@ async function fetchAvatarAscii(avatarUrl, width = 54, asciiOptions = {}) {
     }
 
     if (decoded && decoded.data) {
+      const tuned = analyzeImageForAscii(decoded.data, decoded.width, decoded.height);
+      const smart = tuned?.params || {};
       return rgbaToAscii(decoded.data, decoded.width, decoded.height, {
         width,
-        autoEnhance: true,
-        edgeSharpen: asciiOptions.edgeSharpen !== undefined ? asciiOptions.edgeSharpen : 0.4,
-        contrast: asciiOptions.contrast !== undefined ? asciiOptions.contrast : 1.2,
-        charSetKey: asciiOptions.charSetKey || 'detailed',
-        invert: asciiOptions.invert || false
+        autoEnhance: asciiOptions.autoEnhance !== undefined ? asciiOptions.autoEnhance : true,
+        autoCrop: asciiOptions.autoCrop !== undefined ? asciiOptions.autoCrop : true,
+        edgeSharpen: asciiOptions.edgeSharpen !== undefined ? asciiOptions.edgeSharpen : (smart.edgeSharpen ?? 0.4),
+        contrast: asciiOptions.contrast !== undefined ? asciiOptions.contrast : (smart.contrast ?? 1.2),
+        brightness: asciiOptions.brightness !== undefined ? asciiOptions.brightness : (smart.brightness ?? 0),
+        charSetKey: asciiOptions.charSetKey || smart.charSetKey || 'detailed',
+        invert: !!asciiOptions.invert,
+        dither: !!asciiOptions.dither,
+        bgThreshold: asciiOptions.bgThreshold !== undefined ? asciiOptions.bgThreshold : (smart.bgThreshold ?? 0)
       });
     }
   } catch (e) {
@@ -63,28 +104,59 @@ async function fetchAvatarAscii(avatarUrl, width = 54, asciiOptions = {}) {
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
-  const user = searchParams.get('user') || searchParams.get('username');
-  const themeKey = searchParams.get('theme') || 'dracula';
-  const presetAsciiKey = searchParams.get('presetAscii');
-  const fontSize = searchParams.get('fontSize') ? parseFloat(searchParams.get('fontSize')) : undefined;
+  const user = sanitizeUsername(searchParams.get('user') || searchParams.get('username'));
+  const rawThemeKey = searchParams.get('theme') || 'dracula';
+  const themeKey = Object.prototype.hasOwnProperty.call(COLOR_THEMES, rawThemeKey) ? rawThemeKey : 'dracula';
+  const rawPresetAsciiKey = searchParams.get('presetAscii');
+  const presetAsciiKey =
+    rawPresetAsciiKey && Object.prototype.hasOwnProperty.call(PRESET_ASCII_LIBRARY, rawPresetAsciiKey)
+      ? rawPresetAsciiKey
+      : null;
+  const rawFontSize = searchParams.get('fontSize');
+  const fontSize =
+    rawFontSize !== null && rawFontSize !== ''
+      ? parseClampedNumber(rawFontSize, undefined, 4, 20, false)
+      : undefined;
   const configParam = searchParams.get('config');
 
-  const userWidthParam = searchParams.get('asciiWidth') || searchParams.get('width');
-  const targetAsciiWidth = userWidthParam ? parseInt(userWidthParam, 10) : 55;
+  const targetAsciiWidth = parseClampedNumber(
+    searchParams.get('asciiWidth') || searchParams.get('width'),
+    55,
+    10,
+    200,
+    true
+  );
 
-  const edgeSharpenParam = searchParams.get('edgeSharpen') ? parseFloat(searchParams.get('edgeSharpen')) : 0.4;
-  const contrastParam = searchParams.get('contrast') ? parseFloat(searchParams.get('contrast')) : 1.2;
-  const charSetKeyParam = searchParams.get('charSetKey') || searchParams.get('charSet') || 'detailed';
-  const invertParam = searchParams.get('invert') === 'true';
+  const edgeSharpenParam = parseOptionalClampedNumber(searchParams.get('edgeSharpen'), 0, 1, false);
+  const contrastParam = parseOptionalClampedNumber(searchParams.get('contrast'), 0.3, 3.0, false);
+  const brightnessParam = parseOptionalClampedNumber(searchParams.get('brightness'), -100, 100, false);
+  const rawCharSet = searchParams.get('charSetKey') || searchParams.get('charSet');
+  const charSetKeyParam =
+    rawCharSet && Object.prototype.hasOwnProperty.call(CHAR_SETS, rawCharSet)
+      ? rawCharSet
+      : undefined;
+  const invertParam = searchParams.get('invert') === 'true' || searchParams.get('invert') === '1';
+  const ditherParam = searchParams.get('dither') === 'true' || searchParams.get('dither') === '1';
+  const bgThresholdParam = parseOptionalClampedNumber(searchParams.get('bgThreshold'), 0, 100, false);
+  const rawAutoEnhance = searchParams.get('autoEnhance');
+  const autoEnhanceParam = rawAutoEnhance === 'false' || rawAutoEnhance === '0' ? false : true;
+  const rawAutoCrop = searchParams.get('autoCrop');
+  const autoCropParam = rawAutoCrop === 'false' || rawAutoCrop === '0' ? false : true;
 
   const asciiOptions = {
     edgeSharpen: edgeSharpenParam,
     contrast: contrastParam,
+    brightness: brightnessParam,
     charSetKey: charSetKeyParam,
-    invert: invertParam
+    invert: invertParam,
+    autoEnhance: autoEnhanceParam,
+    autoCrop: autoCropParam,
+    dither: ditherParam,
+    bgThreshold: bgThresholdParam
   };
 
   let title = user ? `${user}@github` : 'username@hostname';
+  let customSeparator = null;
   let asciiLines = getDefaultAsciiAvatar();
 
   if (presetAsciiKey && PRESET_ASCII_LIBRARY[presetAsciiKey]) {
@@ -107,67 +179,128 @@ export async function GET(request) {
 
   // Attempt to load compressed custom config from URL parameter
   if (configParam) {
-    try {
-      let rawParam = configParam;
-      if (rawParam.includes('%')) {
-        try { rawParam = decodeURIComponent(rawParam); } catch (_) {}
-      }
-      const base64 = rawParam.replace(/-/g, '+').replace(/_/g, '/');
-      let decodedString = Buffer.from(base64, 'base64').toString('utf-8');
-      if (decodedString.includes('%7B') || decodedString.includes('%22')) {
-        try { decodedString = decodeURIComponent(decodedString); } catch (_) {}
-      }
-      const decoded = JSON.parse(decodedString);
-      if (decoded.asciiLines && Array.isArray(decoded.asciiLines) && decoded.asciiLines.length > 0) {
-        asciiLines = decoded.asciiLines;
-      } else if (user) {
-        try {
-          const data = await fetchGitHubUser(user);
-          if (data.avatarUrl) {
-            const serverAscii = await fetchAvatarAscii(data.avatarUrl, targetAsciiWidth, asciiOptions);
-            if (serverAscii && serverAscii.length > 0) asciiLines = serverAscii;
-          }
-        } catch (e) {
-          console.warn("Config avatar fetch error:", e);
+    if (configParam.length > MAX_CONFIG_LENGTH) {
+      console.warn("SVG config param exceeds maximum allowed size.");
+    } else {
+      try {
+        let rawParam = configParam;
+        if (rawParam.includes('%')) {
+          try { rawParam = decodeURIComponent(rawParam); } catch (_) {}
         }
+        const base64 = rawParam.replace(/-/g, '+').replace(/_/g, '/');
+        let decodedString = Buffer.from(base64, 'base64').toString('utf-8');
+        if (decodedString.includes('%7B') || decodedString.includes('%22')) {
+          try { decodedString = decodeURIComponent(decodedString); } catch (_) {}
+        }
+        if (decodedString.length > MAX_CONFIG_LENGTH) {
+          console.warn("Decoded SVG config exceeds maximum allowed size.");
+        } else {
+          const decoded = JSON.parse(decodedString);
+          if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
+            console.warn("Invalid SVG config JSON structure.");
+          } else {
+            let loadedCustomAscii = false;
+            if (Array.isArray(decoded.asciiLines)) {
+              const sanitizedLines = decoded.asciiLines
+                .slice(0, MAX_ASCII_LINES)
+                .map((line) => (typeof line === 'string' ? line.replace(/[\r\n]/g, '').slice(0, MAX_ASCII_LINE_LENGTH) : ''));
+              if (sanitizedLines.length > 0) {
+                asciiLines = sanitizedLines;
+                loadedCustomAscii = true;
+              }
+            }
+            if (!loadedCustomAscii && !presetAsciiKey && user) {
+              try {
+                const directAvatarUrl = `https://github.com/${user}.png?size=200`;
+                const serverAscii = await fetchAvatarAscii(directAvatarUrl, targetAsciiWidth, asciiOptions);
+                if (serverAscii && serverAscii.length > 0) asciiLines = serverAscii;
+              } catch (e) {
+                console.warn("Config avatar fetch error:", e);
+              }
+            }
+            if (Array.isArray(decoded.fields)) {
+              fields = decoded.fields
+                .slice(0, MAX_FIELDS)
+                .filter((f) => f && typeof f === 'object' && !Array.isArray(f))
+                .map((f) => ({
+                  key: sanitizeSingleLine(f.key, MAX_KEY_LENGTH),
+                  value: sanitizeSingleLine(f.value, MAX_VALUE_LENGTH)
+                }));
+            }
+            if (typeof decoded.headerTitle === 'string') {
+              const cleanTitle = sanitizeSingleLine(decoded.headerTitle, MAX_TITLE_LENGTH);
+              if (cleanTitle.trim()) {
+                title = cleanTitle;
+              }
+            }
+            if (typeof decoded.headerSeparator === 'string') {
+              const cleanSep = sanitizeSingleLine(decoded.headerSeparator, MAX_TITLE_LENGTH);
+              if (cleanSep.trim()) {
+                customSeparator = cleanSep;
+              }
+            }
+            if (decoded.customTheme && typeof decoded.customTheme === 'object' && !Array.isArray(decoded.customTheme)) {
+              customTheme = decoded.customTheme;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Could not decode SVG config param:", e);
       }
-      if (decoded.fields && Array.isArray(decoded.fields)) fields = decoded.fields;
-      if (decoded.headerTitle) title = decoded.headerTitle;
-      if (decoded.customTheme) customTheme = decoded.customTheme;
-    } catch (e) {
-      console.warn("Could not decode SVG config param:", e);
     }
   } else if (user) {
     try {
       const data = await fetchGitHubUser(user);
       title = `${data.username}@github`;
-      fields = [
-        { key: "OS", value: "Windows 11, macOS 15, Linux" },
-        { key: "Uptime", value: data.uptime },
-        { key: "Host", value: data.company || "Freelance / Open Source" },
-        { key: "Kernel", value: data.bio || "Full-Stack Developer" },
-        { key: "IDE", value: "VSCode 1.96.0" },
-        { key: "", value: "" },
-        { key: "Languages.Programming", value: data.languages || "TypeScript, Python, Rust, Go" },
-        { key: "Languages.Computer", value: "HTML, CSS, JSON, YAML, SQL" },
-        { key: "Languages.Real", value: "English, Turkish" },
-        { key: "", value: "" },
-        { key: "Hobbies.Software", value: "Open Source, Game Dev, AI/ML" },
-        { key: "Hobbies.Hardware", value: "Custom Keyboards, 3D Printing" },
-        { key: "", value: "" },
-        { key: "SECTION: Contact", value: "Contact" },
-        { key: "Email", value: data.email || "your-email@gmail.com" },
-        { key: "Website", value: data.blog || "https://www.kidiman.com/" },
-        { key: "LinkedIn", value: data.linkedin || "your-linkedin" },
-        { key: "Twitter/X", value: data.twitter ? `@${data.twitter}` : "@your-handle" },
-        { key: "Discord", value: data.username },
-        { key: "Location", value: data.location || "Earth" },
-        { key: "", value: "" },
-        { key: "SECTION: GitHub Stats", value: "GitHub Stats" },
-        { key: "Repos", value: `${data.publicRepos} | Stars: ${data.stars}` },
-        { key: "Followers", value: `${data.followers} | Following: ${data.following}` }
-      ];
-      if (data.avatarUrl) {
+
+      const profileFields = [];
+      if (data.name && data.name !== data.username) {
+        profileFields.push({ key: 'Name', value: sanitizeSingleLine(data.name, MAX_VALUE_LENGTH) });
+      }
+      if (data.bio) {
+        profileFields.push({ key: 'Bio', value: sanitizeSingleLine(data.bio, MAX_VALUE_LENGTH) });
+      }
+      if (data.uptime) {
+        profileFields.push({ key: 'Uptime', value: sanitizeSingleLine(data.uptime, MAX_VALUE_LENGTH) });
+      }
+      if (data.company && data.company !== 'Freelance / Open Source') {
+        profileFields.push({ key: 'Host', value: sanitizeSingleLine(data.company, MAX_VALUE_LENGTH) });
+      }
+      if (data.languages) {
+        profileFields.push({ key: 'Languages', value: sanitizeSingleLine(data.languages, MAX_VALUE_LENGTH) });
+      }
+      if (data.location && data.location !== 'Earth') {
+        profileFields.push({ key: 'Location', value: sanitizeSingleLine(data.location, MAX_VALUE_LENGTH) });
+      }
+
+      const contactFields = [];
+      if (data.email) {
+        contactFields.push({ key: 'Email', value: sanitizeSingleLine(data.email, MAX_VALUE_LENGTH) });
+      }
+      if (data.blog) {
+        contactFields.push({ key: 'Website', value: sanitizeSingleLine(data.blog, MAX_VALUE_LENGTH) });
+      }
+      if (data.linkedin) {
+        contactFields.push({ key: 'LinkedIn', value: sanitizeSingleLine(data.linkedin, MAX_VALUE_LENGTH) });
+      }
+      if (data.twitter) {
+        contactFields.push({ key: 'Twitter/X', value: `@${sanitizeSingleLine(data.twitter, MAX_VALUE_LENGTH)}` });
+      }
+
+      fields = [...profileFields];
+      if (contactFields.length > 0) {
+        if (fields.length > 0) fields.push({ key: '', value: '' });
+        fields.push({ key: 'SECTION: Contact', value: 'Contact' });
+        fields.push(...contactFields);
+      }
+      if (fields.length > 0) fields.push({ key: '', value: '' });
+      fields.push(
+        { key: 'SECTION: GitHub Stats', value: 'GitHub Stats' },
+        { key: 'Repos', value: `${data.publicRepos} | Stars: ${data.stars}` },
+        { key: 'Followers', value: `${data.followers} | Following: ${data.following}` }
+      );
+
+      if (!presetAsciiKey && data.avatarUrl) {
         const serverAscii = await fetchAvatarAscii(data.avatarUrl, targetAsciiWidth, asciiOptions);
         if (serverAscii && serverAscii.length > 0) {
           asciiLines = serverAscii;
@@ -187,7 +320,7 @@ export async function GET(request) {
   const animateFade = fadeParam === 'true' || fadeParam === '1';
   const animateTypewriter = typewriterParam === 'true' || typewriterParam === '1' || animateParam === 'true' || animateParam === '1';
 
-  const separator = "-".repeat(title.length);
+  const separator = customSeparator || "-".repeat(title.length);
   const statsLines = buildStatsLines(title, separator, [{ name: "", fields }]);
 
   const svgContent = generateSvgCard(asciiLines, statsLines, {
@@ -203,6 +336,8 @@ export async function GET(request) {
     headers: {
       'Content-Type': 'image/svg+xml;charset=utf-8',
       'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline';",
     },
   });
 }

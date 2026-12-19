@@ -38,9 +38,10 @@ Manuel görsel dışa aktarma yok. Build adımı yok. Sadece bir URL.
 | Özellik | Açıklama |
 |---|---|
 | **🖼 Sobel ASCII Motoru** | Kenar algılama, histogram normalizasyonu, Floyd–Steinberg dithering ve arka plan gürültü temizleme ile avatarınızı keskin ASCII art'a dönüştürür. |
-| **🎨 7 Hazır Tema** | Dracula Dark, Cyberpunk Neon, Monokai Pro, Matrix Emerald, Nord Frost, Solarized Dark, Retro Amber — ve özel tema oluşturucu. |
+| **🎨 8 Hazır Tema** | Dracula Dark, Cyberpunk Neon, Monokai Pro, Matrix Emerald, Nord Frost, Solarized Dark, Retro Amber, Tokyo Night — ve özel tema oluşturucu. |
 | **📡 Canlı SVG API** | README'nize `<img src="/api/svg?user=xxx">` ekleyin. GitHub her sayfa yüklemesinde güncel kartı render eder. |
-| **🧩 Sürükle & Bırak Editör** | İstatistik alanlarını yeniden sıralayın, bölüm başlıkları, boş satırlar ve teknoloji rozetleri ekleyin. |
+| **🔗 Tıklanabilir Link Dock** | Website, E-posta, LinkedIn, X/Twitter ve GitHub alanlarınızdan tema uyumlu `/api/badge` terminal butonları üretir — GitHub README'lerinde doğal olarak tıklanabilir. |
+| **🧩 Sürükle & Bırak Editör** | İstatistik alanlarını yeniden sıralayın, bölüm başlıkları ve boş satırlar ekleyin; Studio değişiklikleriniz `localStorage` ile otomatik taslak olarak korunur. |
 | **⚡ CSS Terminal Animasyonları** | Yanıp sönen imleç, daktilo yazma efekti ve kademeli belirme — saf CSS, JavaScript yok, GitHub'da doğal çalışır. |
 | **📤 Dışa Aktarma Seçenekleri** | Markdown kod bloğunu kopyalayın, ham SVG indirin, Canlı API URL'sini kopyalayın veya ayarlarınızı JSON olarak dışa/içe aktarın. |
 | **🛠 4 Adımlı Studio Sihirbazı** | Profil → ASCII Art → Veri Alanları → Tema & Stil — saniyeler içinde rehberli kurulum. |
@@ -64,11 +65,25 @@ cd gitfetch-readme-generator
 # Bağımlılıkları yükleyin
 npm install
 
+# (Opsiyonel) GitHub API saatlik limitini 60'tan 5.000'e çıkarmak için .env.local oluşturun
+cp .env.example .env.local
+
 # Geliştirme sunucusunu başlatın
 npm run dev
+
+# Birim testlerini çalıştırın
+npm test
 ```
 
 [http://localhost:3000](http://localhost:3000) adresini açarak landing page'e ulaşın, ardından **$ launch‑studio** butonuna tıklayarak kartınızı oluşturmaya başlayın.
+
+#### Opsiyonel Ortam Değişkeni (`GITHUB_TOKEN`)
+
+Sunucu tarafındaki `/api/svg` endpoint'i token olmadan GitHub API'de IP başına saatte **60** istekle sınırlıdır. Kök dizindeki [`.env.example`](.env.example) dosyasını `.env.local` olarak kopyalayıp public okuma yetkili bir `GITHUB_TOKEN` tanımlarsanız limit saatte **5.000** isteğe çıkar:
+
+```env
+GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
+```
 
 ---
 
@@ -95,12 +110,35 @@ Kartı herhangi bir Markdown dosyasına doğrudan gömün:
 
 | Parametre | Varsayılan | Açıklama |
 |---|---|---|
-| `user` | — | GitHub kullanıcı adı (zorunlu) |
-| `theme` | `dracula` | Renk teması anahtarı |
-| `asciiWidth` | `55` | ASCII art sütun genişliği |
-| `contrast` | `1.2` | Kontrast çarpanı |
-| `edgeSharpen` | `0.4` | Sobel kenar vurgusu |
-| `config` | — | Tam özelleştirme için Base64 kodlu JSON yapılandırması |
+| `user` / `username` | — | GitHub kullanıcı adı |
+| `theme` | `dracula` | Hazır tema anahtarı (`dracula`, `cyberpunk`, `monokai`, `matrix`, `nord`, `solarized`, `amber`, `tokyonight`) |
+| `presetAscii` | — | Hazır ASCII sanatı (`octocat`, `tux`, `skull`, `neovim`, `coffee`) |
+| `asciiWidth` / `width` | `55` | ASCII art sütun genişliği (`10..200`) |
+| `fontSize` | otomatik | ASCII font boyutu (`4..20` px) |
+| `contrast` | `1.2` | Kontrast çarpanı (`0.3..3.0`) |
+| `brightness` | `0` | Parlaklık kaydırması (`-100..100`) |
+| `edgeSharpen` | `0.4` | Sobel kenar vurgusu (`0..1`) |
+| `charSetKey` / `charSet` | `detailed` | Karakter seti (`detailed`, `standard`, `blocks`, `edgeLine`, `retro`) |
+| `invert` | `false` | Parlaklığı ters çevirir (`true` / `1`) |
+| `dither` | `false` | Floyd–Steinberg dithering uygular (`true` / `1`) |
+| `bgThreshold` | `0` | Açık arka plan gürültü bastırma eşiği (`0..100`) |
+| `autoEnhance` | `true` | Otomatik histogram dengeleme (`false` / `0` ile kapatılır) |
+| `animate` | `false` | `cursor` ve `typewriter` animasyonlarını birlikte açar |
+| `cursor` | `false` | Yanıp sönen terminal imleci (`true` / `1`) |
+| `typewriter` | `false` | Daktilo açılış animasyonu (`true` / `1`) |
+| `fade` | `false` | Kademeli satır belirme animasyonu (`true` / `1`) |
+| `config` | — | Tam özelleştirme için Base64URL kodlu JSON yapılandırması |
+
+#### Tıklanabilir Terminal Link Dock (`/api/badge`)
+
+GitHub, `<img>` olarak gömülen SVG dosyalarının içindeki bağlantıları güvenlik gereği etkisizleştirdiği için Studio, iletişim ve sosyal alanlarınızdan (Website, Email, LinkedIn, X/Twitter, GitHub, Instagram, YouTube) otomatik olarak tema uyumlu tıklanabilir terminal butonları oluşturur ve README gömme koduna ekler:
+
+```html
+<p align="left">
+  <img src="https://your-domain.vercel.app/api/svg?user=KULLANICI_ADI&theme=dracula" alt="GitFetch Terminal" /><br />
+  <a href="https://your-portfolio.dev"><img src="https://your-domain.vercel.app/api/badge?label=Website&theme=dracula" alt="Website" /></a>
+</p>
+```
 
 ---
 
@@ -123,15 +161,17 @@ Kartı herhangi bir Markdown dosyasına doğrudan gömün:
 <td align="center"><strong>Nord Frost</strong><br/><code>#2e3440</code></td>
 <td align="center"><strong>Solarized Dark</strong><br/><code>#002b36</code></td>
 <td align="center"><strong>Retro Amber</strong><br/><code>#120c02</code></td>
-<td align="center"><strong>Custom 🖌️</strong><br/>Kendi temanızı oluşturun</td>
+<td align="center"><strong>Tokyo Night</strong><br/><code>#16161e</code></td>
 </tr>
 <tr>
 <td align="center">🔴🟡🟢</td>
 <td align="center">🔴🟡🟢</td>
 <td align="center">🟠🟡🟢</td>
-<td align="center">✨</td>
+<td align="center">🔵🟣🟢</td>
 </tr>
 </table>
+
+> ✨ Studio içindeki **Custom Color Palette** ile kendi renk temanızı da oluşturabilirsiniz.
 
 ---
 
@@ -144,8 +184,9 @@ Kartı herhangi bir Markdown dosyasına doğrudan gömün:
 | **ASCII Motoru** | Özel Sobel kenar algılama + Floyd–Steinberg dithering |
 | **SVG Dışa Aktarma** | CSS animasyon enjeksiyonlu el yapımı SVG renderer |
 | **Smooth Scroll** | Lenis (`@studio-freight/lenis`) |
-| **3D Arka Plan** | Three.js (landing page glitch efekti) |
+| **Arka Plan Efekti** | HTML5 2D Canvas (landing page glitch efekti) |
 | **İkonlar** | Lucide React |
+| **Testler** | Node.js yerleşik test runner (`node --test`) |
 
 ---
 
@@ -154,6 +195,7 @@ Kartı herhangi bir Markdown dosyasına doğrudan gömün:
 ```
 gitfetch-readme-generator/
 ├── app/
+│   ├── api/badge/route.js      # Tıklanabilir terminal link rozetleri API endpoint
 │   ├── api/svg/route.js        # Canlı SVG API endpoint
 │   ├── studio/page.jsx         # 4 adımlı studio sihirbazı
 │   ├── page.jsx                # Landing page
@@ -162,22 +204,25 @@ gitfetch-readme-generator/
 ├── components/
 │   ├── AsciiControls.jsx       # ASCII ayar paneli
 │   ├── BadgePicker.jsx         # Teknoloji rozet seçici
-│   ├── CollapsibleCard.jsx     # Akordeon UI bileşeni
 │   ├── CustomThemePicker.jsx   # Özel renk oluşturucu
 │   ├── FieldEditor.jsx         # Sürükle & bırak alan editörü
 │   ├── Header.jsx              # Studio başlık çubuğu
-│   ├── LetterGlitch.jsx        # Canvas glitch arka plan
+│   ├── LetterGlitch.jsx        # 2D Canvas glitch arka plan
 │   ├── PreviewPanel.jsx        # Canlı terminal önizleme
 │   └── SmoothScroll.jsx        # Lenis scroll wrapper
 ├── lib/
 │   ├── ascii-engine.js         # Sobel, dithering, kenar algılama
-│   ├── ascii-presets.js        # Karakter seti tanımları
+│   ├── ascii-presets.js        # Hazır ASCII art tanımları
 │   ├── github-api.js           # GitHub profil çekici
+│   ├── link-dock.js            # Tıklanabilir terminal link dock yardımcıları
 │   ├── neofetch-builder.js     # İstatistik → terminal çıktı oluşturucu
 │   ├── presets.js              # Tema ve şablon ön tanımları
-│   ├── svg-exporter.js         # SVG string üretici
+│   ├── studio-config.js        # Studio taslak / import sanitizasyonu
+│   ├── svg-exporter.js         # Güvenli SVG string üretici
 │   └── tech-badges.js          # Teknoloji rozet tanımları
+├── tests/                      # Birim testleri (node --test)
 ├── img/                        # Ekran görüntüleri
+├── .env.example                # Opsiyonel GITHUB_TOKEN şablonu
 ├── package.json
 ├── tailwind.config.js
 └── next.config.mjs
@@ -244,9 +289,10 @@ No manual image exports. No build steps. Just a URL.
 | Feature | Description |
 |---|---|
 | **🖼 Sobel ASCII Engine** | Edge‑detection, histogram normalization, Floyd–Steinberg dithering, and background noise cleaning turn any avatar into sharp ASCII art. |
-| **🎨 7 Built‑in Themes** | Dracula Dark, Cyberpunk Neon, Monokai Pro, Matrix Emerald, Nord Frost, Solarized Dark, Retro Amber — plus a custom theme builder. |
+| **🎨 8 Built‑in Themes** | Dracula Dark, Cyberpunk Neon, Monokai Pro, Matrix Emerald, Nord Frost, Solarized Dark, Retro Amber, Tokyo Night — plus a custom theme builder. |
 | **📡 Live SVG API** | Embed `<img src="/api/svg?user=xxx">` in your README. GitHub renders it on every page load — always up to date. |
-| **🧩 Drag & Drop Editor** | Reorder stats fields, add section headers, blank‑line spacers, and tech badges with drag‑and‑drop in the Studio wizard. |
+| **🔗 Clickable Link Dock** | Generates theme‑matched `/api/badge` terminal buttons from your Website, Email, LinkedIn, X/Twitter, and GitHub fields — natively clickable inside GitHub READMEs. |
+| **🧩 Drag & Drop Editor** | Reorder stats fields, add section headers and blank‑line spacers with drag‑and‑drop, with automatic `localStorage` draft saving in Studio. |
 | **⚡ CSS Terminal Animations** | Blinking cursor, typewriter typing effect, and staggered fade‑in — pure CSS, no JavaScript, works natively on GitHub. |
 | **📤 Export Options** | Copy the Markdown code block, download the raw SVG, copy the Live API URL, or export/import your config as JSON. |
 | **🛠 4‑Step Studio Wizard** | Profile → ASCII Art → Data Fields → Theme & Style — guided setup in seconds. |
@@ -270,11 +316,25 @@ cd gitfetch-readme-generator
 # Install dependencies
 npm install
 
+# (Optional) Create .env.local to raise the GitHub API rate limit from 60 to 5,000 req/hr
+cp .env.example .env.local
+
 # Start dev server
 npm run dev
+
+# Run unit tests
+npm test
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to launch the landing page, then click **$ launch‑studio** to start building your card.
+
+#### Optional Environment Variable (`GITHUB_TOKEN`)
+
+Without a token, server‑side calls from `/api/svg` are rate‑limited by GitHub to **60** requests/hour per IP. Copy [`.env.example`](.env.example) to `.env.local` and set a read‑only `GITHUB_TOKEN` to increase the limit to **5,000** requests/hour:
+
+```env
+GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
+```
 
 ---
 
@@ -301,12 +361,35 @@ Embed the card directly in any Markdown file:
 
 | Param | Default | Description |
 |---|---|---|
-| `user` | — | GitHub username (required) |
-| `theme` | `dracula` | Color theme key |
-| `asciiWidth` | `55` | ASCII art column width |
-| `contrast` | `1.2` | Contrast multiplier |
-| `edgeSharpen` | `0.4` | Sobel edge emphasis |
-| `config` | — | Base64‑encoded JSON config for full customization |
+| `user` / `username` | — | GitHub username |
+| `theme` | `dracula` | Built‑in theme key (`dracula`, `cyberpunk`, `monokai`, `matrix`, `nord`, `solarized`, `amber`, `tokyonight`) |
+| `presetAscii` | — | Built‑in ASCII preset (`octocat`, `tux`, `skull`, `neovim`, `coffee`) |
+| `asciiWidth` / `width` | `55` | ASCII art column width (`10..200`) |
+| `fontSize` | auto | ASCII font size (`4..20` px) |
+| `contrast` | `1.2` | Contrast multiplier (`0.3..3.0`) |
+| `brightness` | `0` | Brightness offset (`-100..100`) |
+| `edgeSharpen` | `0.4` | Sobel edge emphasis (`0..1`) |
+| `charSetKey` / `charSet` | `detailed` | Character set (`detailed`, `standard`, `blocks`, `edgeLine`, `retro`) |
+| `invert` | `false` | Invert luminance (`true` / `1`) |
+| `dither` | `false` | Apply Floyd–Steinberg dithering (`true` / `1`) |
+| `bgThreshold` | `0` | Light background noise suppression threshold (`0..100`) |
+| `autoEnhance` | `true` | Auto histogram stretch (set `false` / `0` to disable) |
+| `animate` | `false` | Enables both `cursor` and `typewriter` animations |
+| `cursor` | `false` | Blinking terminal prompt cursor (`true` / `1`) |
+| `typewriter` | `false` | Typewriter boot sequence (`true` / `1`) |
+| `fade` | `false` | Staggered line fade‑in (`true` / `1`) |
+| `config` | — | Base64URL‑encoded JSON config for full customization |
+
+##### Clickable Terminal Link Dock (`/api/badge`)
+
+Because GitHub strips links embedded inside `<img src="...svg">`, Studio automatically builds a theme‑matched row of natively clickable `/api/badge` terminal buttons from your Website, Email, LinkedIn, X/Twitter, GitHub, Instagram, and YouTube fields and bundles them into your README embed snippet:
+
+```html
+<p align="left">
+  <img src="https://your-domain.vercel.app/api/svg?user=USERNAME&theme=dracula" alt="GitFetch Terminal" /><br />
+  <a href="https://your-portfolio.dev"><img src="https://your-domain.vercel.app/api/badge?label=Website&theme=dracula" alt="Website" /></a>
+</p>
+```
 
 ---
 
@@ -319,8 +402,9 @@ Embed the card directly in any Markdown file:
 | **ASCII Engine** | Custom Sobel edge‑detection + Floyd–Steinberg dithering |
 | **SVG Export** | Hand‑built SVG renderer with CSS animation injection |
 | **Smooth Scroll** | Lenis (`@studio-freight/lenis`) |
-| **3D Background** | Three.js (landing page glitch effect) |
+| **Background Effect** | HTML5 2D Canvas (landing page glitch effect) |
 | **Icons** | Lucide React |
+| **Tests** | Node.js built‑in test runner (`node --test`) |
 
 ---
 

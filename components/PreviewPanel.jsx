@@ -2,14 +2,22 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { COLOR_THEMES } from '@/lib/presets';
+import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines, mergeSideBySide, buildMarkdownCodeBlock, buildHtmlPreBlock } from '@/lib/neofetch-builder';
 import { generateSvgCard } from '@/lib/svg-exporter';
+import { stripFieldIds } from '@/lib/studio-config';
+import {
+  extractClickableLinks,
+  generateLinkBadgeSvg,
+  buildReadmeEmbedSnippet
+} from '@/lib/link-dock';
 import {
   Copy,
   Download,
   Terminal,
   FileCode,
   Link2,
+  ExternalLink,
   Check,
   Play,
   Code,
@@ -18,10 +26,18 @@ import {
   Sparkles
 } from 'lucide-react';
 
+const DEFAULT_ORIGIN = 'https://gitfetch-readme-generator.vercel.app';
+
 function encodeBase64Url(obj) {
   try {
-    if (typeof window === 'undefined') return '';
     const str = JSON.stringify(obj);
+    if (typeof Buffer !== 'undefined' && typeof Buffer.from === 'function') {
+      return Buffer.from(str, 'utf8')
+        .toString('base64')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    }
     const utf8Bytes = new TextEncoder().encode(str);
     const chunkSize = 0x8000;
     const chunks = [];
@@ -38,13 +54,20 @@ function encodeBase64Url(obj) {
   }
 }
 
-export default function PreviewPanel({ state, onShowToast }) {
+export default function PreviewPanel({ state, onShowToast, onToggleLinkDock }) {
   const [activeTab, setActiveTab] = useState('svg'); // 'svg' | 'terminal' | 'markdown' | 'api'
   const [copied, setCopied] = useState('');
   const [isPlayingAnim, setIsPlayingAnim] = useState(false);
   const [animRunId, setAnimRunId] = useState(0);
   const [canvasBgMode, setCanvasBgMode] = useState('dark'); // 'dark' | 'light'
   const [embedFormat, setEmbedFormat] = useState('html'); // 'html' | 'md'
+  const [origin, setOrigin] = useState(DEFAULT_ORIGIN);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location?.origin) {
+      setOrigin(window.location.origin);
+    }
+  }, []);
 
   const handleReplayAnimation = () => {
     if (activeTab !== 'svg') {
@@ -147,15 +170,39 @@ export default function PreviewPanel({ state, onShowToast }) {
     state.animateFade
   ]);
 
+  const hasBuiltInPreset = Boolean(
+    state.activeAsciiPreset &&
+      Object.prototype.hasOwnProperty.call(PRESET_ASCII_LIBRARY, state.activeAsciiPreset)
+  );
+
+  const clickableLinks = useMemo(
+    () => extractClickableLinks(state.fields),
+    [state.fields]
+  );
+
+  const includeLinkDock = state.includeLinkDock !== false;
+  const activeCustomTheme = state.customThemeEnabled ? state.customTheme : null;
+  const hasLinkDockInEmbed = includeLinkDock && clickableLinks.length > 0;
+
+  const renderedLinkBadges = useMemo(() => {
+    if (!includeLinkDock || clickableLinks.length === 0) return [];
+    return clickableLinks.map((link) => ({
+      ...link,
+      svg: generateLinkBadgeSvg({
+        label: link.label,
+        themeKey: state.themeKey,
+        customTheme: activeCustomTheme
+      })
+    }));
+  }, [includeLinkDock, clickableLinks, state.themeKey, activeCustomTheme]);
+
   const { shortApiUrl, liveApiUrl } = useMemo(() => {
-    const baseUrl =
-      typeof window !== 'undefined'
-        ? window.location.origin
-        : 'https://gitfetch-readme-generator.vercel.app';
+    const baseUrl = origin;
 
     const asciiParams = new URLSearchParams();
     asciiParams.set('user', state.headerTitle.split('@')[0] || 'user');
     asciiParams.set('theme', state.themeKey);
+    if (hasBuiltInPreset) asciiParams.set('presetAscii', state.activeAsciiPreset);
     if (state.animateCursor) asciiParams.set('cursor', 'true');
     if (state.animateTypewriter) asciiParams.set('typewriter', 'true');
     if (state.animateFade) asciiParams.set('fade', 'true');
@@ -163,6 +210,9 @@ export default function PreviewPanel({ state, onShowToast }) {
     if (state.edgeSharpen !== undefined) asciiParams.set('edgeSharpen', state.edgeSharpen);
     if (state.contrast !== undefined && state.contrast !== 1.2)
       asciiParams.set('contrast', state.contrast);
+    if (state.brightness) asciiParams.set('brightness', state.brightness);
+    if (state.autoEnhance === false) asciiParams.set('autoEnhance', 'false');
+    if (state.autoCrop === false) asciiParams.set('autoCrop', 'false');
     if (state.charSetKey && state.charSetKey !== 'detailed')
       asciiParams.set('charSetKey', state.charSetKey);
     if (state.invert) asciiParams.set('invert', 'true');
@@ -170,18 +220,21 @@ export default function PreviewPanel({ state, onShowToast }) {
     if (state.bgThreshold > 0) asciiParams.set('bgThreshold', state.bgThreshold);
     if (state.customFontSize > 0) asciiParams.set('fontSize', state.customFontSize);
 
+    const cleanFields = stripFieldIds(state.fields);
+
     const textOnlyConfig = encodeBase64Url({
-      fields: state.fields,
+      fields: cleanFields,
       headerTitle: state.headerTitle,
       headerSeparator: state.headerSeparator,
-      customTheme: state.customThemeEnabled ? state.customTheme : null
+      customTheme: activeCustomTheme
     });
 
     const encodedConfig = encodeBase64Url({
       asciiLines: state.asciiLines,
-      fields: state.fields,
+      fields: cleanFields,
       headerTitle: state.headerTitle,
-      customTheme: state.customThemeEnabled ? state.customTheme : null
+      headerSeparator: state.headerSeparator,
+      customTheme: activeCustomTheme
     });
 
     const queryStr = asciiParams.toString();
@@ -194,35 +247,74 @@ export default function PreviewPanel({ state, onShowToast }) {
       }`
     };
   }, [
+    origin,
     state.headerTitle,
     state.headerSeparator,
     state.themeKey,
+    state.activeAsciiPreset,
+    hasBuiltInPreset,
     state.animateCursor,
     state.animateTypewriter,
     state.animateFade,
     state.asciiWidth,
     state.edgeSharpen,
     state.contrast,
+    state.brightness,
+    state.autoEnhance,
+    state.autoCrop,
     state.charSetKey,
     state.invert,
     state.dither,
     state.bgThreshold,
     state.customFontSize,
     state.fields,
-    state.customThemeEnabled,
-    state.customTheme,
+    activeCustomTheme,
     state.asciiLines
   ]);
 
-  const quickEmbedSnippet =
-    embedFormat === 'html'
-      ? `<img src="${shortApiUrl}" alt="GitFetch Terminal" />`
-      : `![GitFetch Terminal](${shortApiUrl})`;
+  const quickEmbedSnippet = useMemo(
+    () =>
+      buildReadmeEmbedSnippet({
+        cardUrl: shortApiUrl,
+        links: clickableLinks,
+        baseUrl: origin,
+        themeKey: state.themeKey,
+        customTheme: activeCustomTheme,
+        format: embedFormat,
+        includeLinkDock
+      }),
+    [
+      shortApiUrl,
+      clickableLinks,
+      origin,
+      state.themeKey,
+      activeCustomTheme,
+      embedFormat,
+      includeLinkDock
+    ]
+  );
 
-  const fullEmbedSnippet =
-    embedFormat === 'html'
-      ? `<img src="${liveApiUrl}" alt="GitFetch Terminal" />`
-      : `![GitFetch Terminal](${liveApiUrl})`;
+  const fullEmbedSnippet = useMemo(
+    () =>
+      buildReadmeEmbedSnippet({
+        cardUrl: liveApiUrl,
+        links: clickableLinks,
+        baseUrl: origin,
+        themeKey: state.themeKey,
+        customTheme: activeCustomTheme,
+        format: embedFormat,
+        includeLinkDock
+      }),
+    [
+      liveApiUrl,
+      clickableLinks,
+      origin,
+      state.themeKey,
+      activeCustomTheme,
+      embedFormat,
+      includeLinkDock
+    ]
+  );
 
   const copyToClipboard = (text, type) => {
     navigator.clipboard.writeText(text);
@@ -314,6 +406,32 @@ export default function PreviewPanel({ state, onShowToast }) {
             </button>
           )}
 
+          {/* Clickable Terminal Link Dock Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              if (onToggleLinkDock) {
+                onToggleLinkDock(!includeLinkDock);
+              }
+            }}
+            aria-pressed={includeLinkDock}
+            className={`flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-md border transition-colors ${
+              hasLinkDockInEmbed
+                ? 'bg-[#238636]/20 hover:bg-[#238636]/30 text-[#3fb950] border-[#3fb950]/40'
+                : 'bg-[#0d1117] hover:bg-[#21262d] text-[#8b949e] hover:text-[#c9d1d9] border-[#30363d]'
+            }`}
+            title={
+              clickableLinks.length > 0
+                ? includeLinkDock
+                  ? 'Clickable Terminal Link Dock enabled in preview & README embed (click to hide)'
+                  : 'Clickable Terminal Link Dock disabled (click to enable)'
+                : 'Add Website, Email, LinkedIn, or X/Twitter fields to generate clickable README links'
+            }
+          >
+            <ExternalLink className={`w-3.5 h-3.5 ${hasLinkDockInEmbed ? 'text-[#3fb950]' : ''}`} />
+            <span>Links ({clickableLinks.length})</span>
+          </button>
+
           <button
             type="button"
             onClick={handleReplayAnimation}
@@ -352,9 +470,7 @@ export default function PreviewPanel({ state, onShowToast }) {
 
       {/* Main Stage Content Area */}
       <div
-        className={`flex-1 p-3 sm:p-4 lg:p-5 ${
-          activeTab === 'svg' ? 'overflow-hidden justify-center' : 'overflow-auto'
-        } flex flex-col items-center min-h-[320px] lg:min-h-0 min-w-0 w-full transition-colors duration-200 ${
+        className={`flex-1 p-3 sm:p-4 lg:p-5 overflow-auto flex flex-col items-center min-h-[320px] lg:min-h-0 min-w-0 w-full transition-colors duration-200 ${
           (activeTab === 'svg' || activeTab === 'terminal') && canvasBgMode === 'light'
             ? 'bg-[#f6f8fa]'
             : 'bg-[#090d13]'
@@ -369,11 +485,31 @@ export default function PreviewPanel({ state, onShowToast }) {
       >
         {/* TAB 1: SVG CARD (PIXEL-PERFECT GITHUB README PREVIEW) */}
         {activeTab === 'svg' && (
-          <div
-            key={isPlayingAnim ? `anim-${animRunId}` : 'static'}
-            className="w-full h-[360px] sm:h-[420px] lg:h-full min-h-0 flex items-center justify-center overflow-hidden drop-shadow-2xl"
-            dangerouslySetInnerHTML={{ __html: svgCode }}
-          />
+          <div className="w-full my-auto flex flex-col items-center justify-center gap-3 min-w-0">
+            <div
+              key={isPlayingAnim ? `anim-${animRunId}` : 'static'}
+              className="w-full min-h-0 flex items-center justify-center drop-shadow-2xl [&>svg]:w-full [&>svg]:!h-auto lg:[&>svg]:!max-h-[max(240px,calc(100vh_-_270px))]"
+              dangerouslySetInnerHTML={{ __html: svgCode }}
+            />
+            {hasLinkDockInEmbed && (
+              <div
+                aria-label="Clickable Terminal Link Dock"
+                className="shrink-0 w-full max-w-[820px] flex flex-wrap items-center justify-center gap-2 pt-0.5"
+              >
+                {renderedLinkBadges.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={link.href}
+                    className="inline-flex items-center rounded-[6px] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#58a6ff] drop-shadow-md"
+                    dangerouslySetInnerHTML={{ __html: link.svg }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         {/* TAB 2: INTERACTIVE DOM TERMINAL */}
@@ -551,30 +687,68 @@ export default function PreviewPanel({ state, onShowToast }) {
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>1. Live GitHub Avatar API Endpoint (Recommended)</span>
                 </h3>
-                <span className="text-[10px] bg-[#238636]/20 text-[#3fb950] border border-[#3fb950]/30 px-2 py-0.5 rounded font-bold">
-                  Auto-Fetches GitHub Avatar
-                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {hasLinkDockInEmbed && (
+                    <span className="text-[10px] bg-[#238636]/20 text-[#3fb950] border border-[#3fb950]/30 px-2 py-0.5 rounded font-bold">
+                      + {clickableLinks.length} Clickable Link{clickableLinks.length === 1 ? '' : 's'}
+                    </span>
+                  )}
+                  <span className="text-[10px] bg-[#238636]/20 text-[#3fb950] border border-[#3fb950]/30 px-2 py-0.5 rounded font-bold">
+                    {hasBuiltInPreset
+                      ? `Preset: ${PRESET_ASCII_LIBRARY[state.activeAsciiPreset].name}`
+                      : 'Auto-Fetches GitHub Avatar'}
+                  </span>
+                </div>
               </div>
               <p className="text-xs text-[#8b949e] leading-relaxed">
-                Dynamically renders your GitHub profile picture and custom fields on the fly. Best for README.md:
+                {hasLinkDockInEmbed
+                  ? 'Dynamically renders your GitHub terminal card plus theme-matched clickable /api/badge buttons underneath (natively clickable in GitHub READMEs):'
+                  : 'Dynamically renders your GitHub profile picture and custom fields on the fly. Best for README.md:'}
               </p>
-              <div className="flex gap-2 items-center bg-[#0d1117] px-3 py-2 rounded-md border border-[#30363d] min-w-0 w-full">
-                <code className="flex-1 min-w-0 block truncate text-xs text-[#79c0ff] select-all">
-                  {quickEmbedSnippet}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(quickEmbedSnippet, 'Live API Snippet')}
-                  className="bg-[#238636] hover:bg-[#2ea043] text-white px-3 py-1.5 rounded text-xs font-bold shrink-0 flex items-center gap-1.5 transition-colors"
-                >
-                  {copied === 'Live API Snippet' ? (
-                    <Check className="w-3.5 h-3.5" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                  <span>Copy</span>
-                </button>
-              </div>
+              {hasLinkDockInEmbed ? (
+                <div className="bg-[#0d1117] rounded-md border border-[#30363d] overflow-hidden min-w-0 w-full">
+                  <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#30363d] bg-[#161b22]/70">
+                    <span className="text-[10px] text-[#8b949e] uppercase tracking-wider">
+                      {embedFormat === 'html'
+                        ? 'HTML Card + Clickable Link Dock'
+                        : 'Markdown Card + Clickable Link Dock'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(quickEmbedSnippet, 'Live API Snippet')}
+                      className="bg-[#238636] hover:bg-[#2ea043] text-white px-2.5 py-1 rounded text-[11px] font-bold shrink-0 flex items-center gap-1.5 transition-colors"
+                    >
+                      {copied === 'Live API Snippet' ? (
+                        <Check className="w-3 h-3" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                  <pre className="p-3 text-[11px] leading-relaxed text-[#79c0ff] overflow-x-auto max-h-[200px] select-all whitespace-pre custom-scrollbar">
+                    {quickEmbedSnippet}
+                  </pre>
+                </div>
+              ) : (
+                <div className="flex gap-2 items-center bg-[#0d1117] px-3 py-2 rounded-md border border-[#30363d] min-w-0 w-full">
+                  <code className="flex-1 min-w-0 block truncate text-xs text-[#79c0ff] select-all">
+                    {quickEmbedSnippet}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(quickEmbedSnippet, 'Live API Snippet')}
+                    className="bg-[#238636] hover:bg-[#2ea043] text-white px-3 py-1.5 rounded text-xs font-bold shrink-0 flex items-center gap-1.5 transition-colors"
+                  >
+                    {copied === 'Live API Snippet' ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>Copy</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Option 2: Full State Custom Link */}
@@ -583,30 +757,66 @@ export default function PreviewPanel({ state, onShowToast }) {
                 <h3 className="font-bold text-xs text-[#58a6ff] uppercase tracking-wider">
                   2. Full Self-Contained Studio Snapshot URL
                 </h3>
-                <span className="text-[10px] bg-[#58a6ff]/15 text-[#58a6ff] border border-[#58a6ff]/30 px-2 py-0.5 rounded">
-                  Includes Custom Uploaded Image
-                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {hasLinkDockInEmbed && (
+                    <span className="text-[10px] bg-[#238636]/20 text-[#3fb950] border border-[#3fb950]/30 px-2 py-0.5 rounded font-bold">
+                      + {clickableLinks.length} Clickable Link{clickableLinks.length === 1 ? '' : 's'}
+                    </span>
+                  )}
+                  <span className="text-[10px] bg-[#58a6ff]/15 text-[#58a6ff] border border-[#58a6ff]/30 px-2 py-0.5 rounded">
+                    Includes Custom Uploaded Image
+                  </span>
+                </div>
               </div>
               <p className="text-xs text-[#8b949e] leading-relaxed">
-                Encodes your custom uploaded ASCII art lines and all fields directly inside the URL query string:
+                {hasLinkDockInEmbed
+                  ? 'Encodes your custom uploaded ASCII art lines and all fields inside the URL query string, bundled with your clickable terminal link dock:'
+                  : 'Encodes your custom uploaded ASCII art lines and all fields directly inside the URL query string:'}
               </p>
-              <div className="flex gap-2 items-center bg-[#0d1117] px-3 py-2 rounded-md border border-[#30363d] min-w-0 w-full">
-                <code className="flex-1 min-w-0 block truncate text-xs text-[#8b949e] select-all">
-                  {fullEmbedSnippet}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(fullEmbedSnippet, 'Full Snapshot Link')}
-                  className="bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] hover:text-white border border-[#30363d] px-3 py-1.5 rounded text-xs font-medium shrink-0 flex items-center gap-1.5 transition-colors"
-                >
-                  {copied === 'Full Snapshot Link' ? (
-                    <Check className="w-3.5 h-3.5 text-[#3fb950]" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                  <span>Copy</span>
-                </button>
-              </div>
+              {hasLinkDockInEmbed ? (
+                <div className="bg-[#0d1117] rounded-md border border-[#30363d] overflow-hidden min-w-0 w-full">
+                  <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#30363d] bg-[#161b22]/70">
+                    <span className="text-[10px] text-[#8b949e] uppercase tracking-wider">
+                      {embedFormat === 'html'
+                        ? 'HTML Snapshot + Clickable Link Dock'
+                        : 'Markdown Snapshot + Clickable Link Dock'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(fullEmbedSnippet, 'Full Snapshot Link')}
+                      className="bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] hover:text-white border border-[#30363d] px-2.5 py-1 rounded text-[11px] font-medium shrink-0 flex items-center gap-1.5 transition-colors"
+                    >
+                      {copied === 'Full Snapshot Link' ? (
+                        <Check className="w-3 h-3 text-[#3fb950]" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                  <pre className="p-3 text-[11px] leading-relaxed text-[#8b949e] overflow-x-auto max-h-[200px] select-all whitespace-pre custom-scrollbar">
+                    {fullEmbedSnippet}
+                  </pre>
+                </div>
+              ) : (
+                <div className="flex gap-2 items-center bg-[#0d1117] px-3 py-2 rounded-md border border-[#30363d] min-w-0 w-full">
+                  <code className="flex-1 min-w-0 block truncate text-xs text-[#8b949e] select-all">
+                    {fullEmbedSnippet}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(fullEmbedSnippet, 'Full Snapshot Link')}
+                    className="bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] hover:text-white border border-[#30363d] px-3 py-1.5 rounded text-xs font-medium shrink-0 flex items-center gap-1.5 transition-colors"
+                  >
+                    {copied === 'Full Snapshot Link' ? (
+                      <Check className="w-3.5 h-3.5 text-[#3fb950]" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>Copy</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}

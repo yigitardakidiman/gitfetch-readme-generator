@@ -48,6 +48,19 @@ const LetterGlitch = ({
       : null;
   };
 
+  const parseColorToRgb = color => {
+    if (typeof color !== 'string') return null;
+    const rgbMatch = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(color.trim());
+    if (rgbMatch) {
+      return {
+        r: parseInt(rgbMatch[1], 10),
+        g: parseInt(rgbMatch[2], 10),
+        b: parseInt(rgbMatch[3], 10)
+      };
+    }
+    return hexToRgb(color);
+  };
+
   const interpolateColor = (start, end, factor) => {
     const result = {
       r: Math.round(start.r + (end.r - start.r) * factor),
@@ -66,12 +79,16 @@ const LetterGlitch = ({
   const initializeLetters = (columns, rows) => {
     grid.current = { columns, rows };
     const totalLetters = columns * rows;
-    letters.current = Array.from({ length: totalLetters }, () => ({
-      char: getRandomChar(),
-      color: getRandomColor(),
-      targetColor: getRandomColor(),
-      colorProgress: 1
-    }));
+    letters.current = Array.from({ length: totalLetters }, () => {
+      const initialColor = getRandomColor();
+      return {
+        char: getRandomChar(),
+        color: initialColor,
+        startColor: initialColor,
+        targetColor: initialColor,
+        colorProgress: 1
+      };
+    });
   };
 
   const drawLetters = () => {
@@ -129,8 +146,10 @@ const LetterGlitch = ({
 
       if (!smooth) {
         letters.current[index].color = letters.current[index].targetColor;
+        letters.current[index].startColor = letters.current[index].targetColor;
         letters.current[index].colorProgress = 1;
       } else {
+        letters.current[index].startColor = letters.current[index].color;
         letters.current[index].colorProgress = 0;
       }
     }
@@ -143,10 +162,15 @@ const LetterGlitch = ({
         letter.colorProgress += 0.05;
         if (letter.colorProgress > 1) letter.colorProgress = 1;
 
-        const startRgb = hexToRgb(letter.color);
-        const endRgb = hexToRgb(letter.targetColor);
+        const startRgb = parseColorToRgb(letter.startColor || letter.color);
+        const endRgb = parseColorToRgb(letter.targetColor);
         if (startRgb && endRgb) {
-          letter.color = interpolateColor(startRgb, endRgb, letter.colorProgress);
+          if (letter.colorProgress >= 1) {
+            letter.color = letter.targetColor;
+            letter.startColor = letter.targetColor;
+          } else {
+            letter.color = interpolateColor(startRgb, endRgb, letter.colorProgress);
+          }
           needsRedraw = true;
         }
       }
@@ -157,43 +181,48 @@ const LetterGlitch = ({
     }
   };
 
-  const animate = () => {
-    const now = Date.now();
-    if (now - lastGlitchTime.current >= glitchSpeed) {
-      updateLetters();
-      drawLetters();
-      lastGlitchTime.current = now;
-    }
-
-    if (smooth) {
-      handleSmoothTransitions();
-    }
-
-    animationRef.current = requestAnimationFrame(animate);
-  };
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    let isDisposed = false;
+    let resizeTimeout;
+
+    const runLoop = () => {
+      if (isDisposed) return;
+      const now = Date.now();
+      if (now - lastGlitchTime.current >= glitchSpeed) {
+        updateLetters();
+        drawLetters();
+        lastGlitchTime.current = now;
+      }
+
+      if (smooth) {
+        handleSmoothTransitions();
+      }
+
+      animationRef.current = requestAnimationFrame(runLoop);
+    };
+
     context.current = canvas.getContext('2d');
     resizeCanvas();
-    animate();
-
-    let resizeTimeout;
+    runLoop();
 
     const handleResize = () => {
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
+        if (isDisposed) return;
         cancelAnimationFrame(animationRef.current);
         resizeCanvas();
-        animate();
+        runLoop();
       }, 100);
     };
 
     window.addEventListener('resize', handleResize);
 
     return () => {
+      isDisposed = true;
+      clearTimeout(resizeTimeout);
       cancelAnimationFrame(animationRef.current);
       window.removeEventListener('resize', handleResize);
     };

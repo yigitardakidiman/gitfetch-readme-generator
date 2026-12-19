@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { GripVertical, ArrowUp, ArrowDown, Trash2, Plus, Hash, Minus } from 'lucide-react';
+import { createFieldId } from '@/lib/studio-config';
 
 export default function FieldEditor({ fields, onChangeFields }) {
   const [draggedIndex, setDraggedIndex] = useState(null);
@@ -26,6 +27,7 @@ export default function FieldEditor({ fields, onChangeFields }) {
     const updated = [...fields];
     if (isHeader) {
       updated[index] = {
+        ...updated[index],
         key: `SECTION: ${val}`,
         value: val
       };
@@ -55,19 +57,19 @@ export default function FieldEditor({ fields, onChangeFields }) {
 
   const handleAddField = () => {
     const nextIdx = fields.length;
-    onChangeFields([...fields, { key: 'Custom.Key', value: 'Value' }]);
+    onChangeFields([...fields, { id: createFieldId(), key: 'Custom.Key', value: 'Value' }]);
     setFocusIndex(nextIdx);
   };
 
   const handleAddHeader = () => {
     const nextIdx = fields.length;
-    onChangeFields([...fields, { key: 'SECTION: New Section', value: 'New Section' }]);
+    onChangeFields([...fields, { id: createFieldId(), key: 'SECTION: New Section', value: 'New Section' }]);
     setFocusIndex(nextIdx);
   };
 
   const handleAddSpace = () => {
     const nextIdx = fields.length;
-    onChangeFields([...fields, { key: '', value: '' }]);
+    onChangeFields([...fields, { id: createFieldId(), key: '', value: '' }]);
     setFocusIndex(nextIdx);
   };
 
@@ -166,7 +168,7 @@ export default function FieldEditor({ fields, onChangeFields }) {
 
           return (
             <div
-              key={index}
+              key={field.id || `row-${index}`}
               ref={(el) => { rowRefs.current[index] = el; }}
               draggable
               onDragStart={(e) => handleDragStart(e, index)}
