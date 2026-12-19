@@ -6,6 +6,7 @@ import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines, mergeSideBySide, buildMarkdownCodeBlock, buildHtmlPreBlock } from '@/lib/neofetch-builder';
 import { generateSvgCard } from '@/lib/svg-exporter';
 import { stripFieldIds } from '@/lib/studio-config';
+import { EMBED_URL_LENGTH, encodeConfig, encodeConfigRaw } from '@/lib/config-codec';
 import {
   extractClickableLinks,
   generateLinkBadgeSvg,
@@ -23,36 +24,11 @@ import {
   Code,
   Sun,
   Moon,
-  Sparkles
+  Sparkles,
+  AlertTriangle
 } from 'lucide-react';
 
 const DEFAULT_ORIGIN = 'https://gitfetch-readme-generator.vercel.app';
-
-function encodeBase64Url(obj) {
-  try {
-    const str = JSON.stringify(obj);
-    if (typeof Buffer !== 'undefined' && typeof Buffer.from === 'function') {
-      return Buffer.from(str, 'utf8')
-        .toString('base64')
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-    }
-    const utf8Bytes = new TextEncoder().encode(str);
-    const chunkSize = 0x8000;
-    const chunks = [];
-    for (let i = 0; i < utf8Bytes.length; i += chunkSize) {
-      chunks.push(String.fromCharCode.apply(null, utf8Bytes.subarray(i, i + chunkSize)));
-    }
-    return btoa(chunks.join(''))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
-  } catch (e) {
-    console.warn('Base64 encode error:', e);
-    return '';
-  }
-}
 
 export default function PreviewPanel({
   state,
@@ -201,7 +177,7 @@ export default function PreviewPanel({
     }));
   }, [includeLinkDock, clickableLinks, state.themeKey, activeCustomTheme]);
 
-  const { shortApiUrl, liveApiUrl } = useMemo(() => {
+  const { apiBase, textOnlyConfigObj, fullConfigObj } = useMemo(() => {
     const baseUrl = origin;
 
     const asciiParams = new URLSearchParams();
@@ -227,29 +203,25 @@ export default function PreviewPanel({
 
     const cleanFields = stripFieldIds(state.fields);
 
-    const textOnlyConfig = encodeBase64Url({
+    const textOnlyConfigObj = {
       fields: cleanFields,
       headerTitle: state.headerTitle,
       headerSeparator: state.headerSeparator,
       customTheme: activeCustomTheme
-    });
+    };
 
-    const encodedConfig = encodeBase64Url({
+    const fullConfigObj = {
       asciiLines: state.asciiLines,
       fields: cleanFields,
       headerTitle: state.headerTitle,
       headerSeparator: state.headerSeparator,
       customTheme: activeCustomTheme
-    });
+    };
 
-    const queryStr = asciiParams.toString();
     return {
-      shortApiUrl: `${baseUrl}/api/svg?${queryStr}${
-        textOnlyConfig ? `&config=${encodeURIComponent(textOnlyConfig)}` : ''
-      }`,
-      liveApiUrl: `${baseUrl}/api/svg?${queryStr}${
-        encodedConfig ? `&config=${encodeURIComponent(encodedConfig)}` : ''
-      }`
+      apiBase: `${baseUrl}/api/svg?${asciiParams.toString()}`,
+      textOnlyConfigObj,
+      fullConfigObj
     };
   }, [
     origin,
@@ -276,6 +248,37 @@ export default function PreviewPanel({
     activeCustomTheme,
     state.asciiLines
   ]);
+
+  // Raw configs are ready immediately; compressed ones replace them once encoded.
+  const rawConfigs = useMemo(
+    () => ({ short: encodeConfigRaw(textOnlyConfigObj), full: encodeConfigRaw(fullConfigObj) }),
+    [textOnlyConfigObj, fullConfigObj]
+  );
+  const [compressedConfigs, setCompressedConfigs] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([encodeConfig(textOnlyConfigObj), encodeConfig(fullConfigObj)]).then(
+      ([short, full]) => {
+        if (!cancelled) setCompressedConfigs({ source: rawConfigs, short, full });
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [textOnlyConfigObj, fullConfigObj, rawConfigs]);
+
+  const configs = compressedConfigs?.source === rawConfigs ? compressedConfigs : rawConfigs;
+  const withConfig = (config) =>
+    config ? `${apiBase}&config=${encodeURIComponent(config)}` : apiBase;
+  const shortApiUrl = withConfig(configs.short);
+  const liveApiUrl = withConfig(configs.full);
+  const liveUrlLevel =
+    liveApiUrl.length > EMBED_URL_LENGTH.danger
+      ? 'danger'
+      : liveApiUrl.length > EMBED_URL_LENGTH.warn
+        ? 'warn'
+        : null;
 
   const quickEmbedSnippet = useMemo(
     () =>
@@ -771,6 +774,25 @@ export default function PreviewPanel({
                   ? 'Encodes your custom uploaded ASCII art lines and all fields inside the URL query string, bundled with your clickable terminal link dock:'
                   : 'Encodes your custom uploaded ASCII art lines and all fields directly inside the URL query string:'}
               </p>
+              {liveUrlLevel && (
+                <div
+                  role="status"
+                  className={`flex items-start gap-2 text-[11px] leading-relaxed px-3 py-2 rounded-md border ${
+                    liveUrlLevel === 'danger'
+                      ? 'bg-[#f85149]/10 border-[#f85149]/40 text-[#ffa198]'
+                      : 'bg-[#d29922]/10 border-[#d29922]/40 text-[#e3b341]'
+                  }`}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>
+                    This URL is {(liveApiUrl.length / 1024).toFixed(1)} KB.{' '}
+                    {liveUrlLevel === 'danger'
+                      ? 'GitHub may fail to render an image URL this long.'
+                      : 'It is getting close to what GitHub reliably renders.'}{' '}
+                    Use the Live API snippet above, lower the ASCII width, or download the SVG and commit it to your repository.
+                  </span>
+                </div>
+              )}
               {hasLinkDockInEmbed ? (
                 <div className="bg-[#0d1117] rounded-md border border-[#30363d] overflow-hidden min-w-0 w-full">
                   <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#30363d] bg-[#161b22]/70">
