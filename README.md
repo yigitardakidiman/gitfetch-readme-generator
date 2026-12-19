@@ -240,6 +240,19 @@ Katkılar, issue'lar ve özellik istekleri memnuniyetle karşılanır!
 4. Branch'e push edin (`git push origin feat/harika-ozellik`)
 5. Pull Request açın
 
+### 💜 Katkıda Bulunanlar
+
+GitFetch'e katkıda bulunan herkese teşekkürler!
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/yigitardakidiman"><img src="https://github.com/yigitardakidiman.png?size=100" width="80" alt="yigitardakidiman" /><br /><sub><b>Yiğit Arda Kıdıman</b></sub></a></td>
+    <td align="center"><a href="https://github.com/MetaMsa"><img src="https://github.com/MetaMsa.png?size=100" width="80" alt="MetaMsa" /><br /><sub><b>MetaMsa</b></sub></a></td>
+    <td align="center"><a href="https://github.com/Mevinb"><img src="https://github.com/Mevinb.png?size=100" width="80" alt="Mevinb" /><br /><sub><b>Mevinb</b></sub></a></td>
+    <td align="center"><a href="https://github.com/cyber-suraj"><img src="https://github.com/cyber-suraj.png?size=100" width="80" alt="cyber-suraj" /><br /><sub><b>cyber-suraj</b></sub></a></td>
+  </tr>
+</table>
+
 ---
 
 ## 📄 Lisans
@@ -417,6 +430,19 @@ Contributions, issues, and feature requests are welcome!
 3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
 4. Push to the branch (`git push origin feat/amazing-feature`)
 5. Open a Pull Request
+
+#### 💜 Contributors
+
+Thanks to everyone who has contributed to GitFetch!
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/yigitardakidiman"><img src="https://github.com/yigitardakidiman.png?size=100" width="80" alt="yigitardakidiman" /><br /><sub><b>Yiğit Arda Kıdıman</b></sub></a></td>
+    <td align="center"><a href="https://github.com/MetaMsa"><img src="https://github.com/MetaMsa.png?size=100" width="80" alt="MetaMsa" /><br /><sub><b>MetaMsa</b></sub></a></td>
+    <td align="center"><a href="https://github.com/Mevinb"><img src="https://github.com/Mevinb.png?size=100" width="80" alt="Mevinb" /><br /><sub><b>Mevinb</b></sub></a></td>
+    <td align="center"><a href="https://github.com/cyber-suraj"><img src="https://github.com/cyber-suraj.png?size=100" width="80" alt="cyber-suraj" /><br /><sub><b>cyber-suraj</b></sub></a></td>
+  </tr>
+</table>
 
 ---
 
