@@ -205,13 +205,7 @@ gitfetch-readme-generator/
 
 ## 🤝 Katkıda bulunma
 
-Katkılar, issue'lar ve özellik istekleri memnuniyetle karşılanır!
-
-1. Repoyu forklayın
-2. Bir branch oluşturun (`git checkout -b feat/harika-ozellik`)
-3. Değişikliklerinizi commit edin (`git commit -m 'feat: harika özellik eklendi'`)
-4. Branch'i push edin (`git push origin feat/harika-ozellik`)
-5. Pull request açın
+Katkılar, issue'lar ve özellik istekleri memnuniyetle karşılanır! Yerel kurulum, kontroller ve PR kuralları için [katkı rehberine](./CONTRIBUTING.md) göz atın (rehber İngilizce, ama issue ve PR'ları Türkçe açabilirsiniz). Başlamak için [`good first issue`](https://github.com/yigitardakidiman/gitfetch-readme-generator/labels/good%20first%20issue) etiketli issue'lar iyi bir yer.
 
 ### 💜 Katkıda bulunanlar
 
