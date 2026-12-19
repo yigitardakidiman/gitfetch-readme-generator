@@ -4,6 +4,7 @@ import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines } from '@/lib/neofetch-builder';
 import { COLOR_THEMES } from '@/lib/presets';
 import { generateSvgCard } from '@/lib/svg-exporter';
+import { decodeConfigParam } from '@/lib/config-decode';
 import { ASCII_LIMITS, FIELD_LIMITS, clampAsciiWidth, limitAsciiLines, limitFields } from '@/lib/limits';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
@@ -179,17 +180,9 @@ export async function GET(request) {
       console.warn("SVG config param exceeds maximum allowed size.");
     } else {
       try {
-        let rawParam = configParam;
-        if (rawParam.includes('%')) {
-          try { rawParam = decodeURIComponent(rawParam); } catch (_) {}
-        }
-        const base64 = rawParam.replace(/-/g, '+').replace(/_/g, '/');
-        let decodedString = Buffer.from(base64, 'base64').toString('utf-8');
-        if (decodedString.includes('%7B') || decodedString.includes('%22')) {
-          try { decodedString = decodeURIComponent(decodedString); } catch (_) {}
-        }
-        if (decodedString.length > MAX_CONFIG_LENGTH) {
-          console.warn("Decoded SVG config exceeds maximum allowed size.");
+        const decodedString = decodeConfigParam(configParam, MAX_CONFIG_LENGTH);
+        if (decodedString === null) {
+          console.warn("SVG config could not be decoded or exceeds maximum allowed size.");
         } else {
           const decoded = JSON.parse(decodedString);
           if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
