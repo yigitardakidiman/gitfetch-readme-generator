@@ -21,6 +21,7 @@
 .vscode/
 .idea/
 .impeccable
+.claude/
 
 # Logs
 npm-debug.log*
