@@ -205,13 +205,7 @@ gitfetch-readme-generator/
 
 ## 🤝 Contributing
 
-Contributions, issues and feature requests are welcome!
-
-1. Fork the repo
-2. Create a branch (`git checkout -b feat/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push the branch (`git push origin feat/amazing-feature`)
-5. Open a pull request
+Contributions, issues and feature requests are welcome! Read the [contributing guide](./CONTRIBUTING.md) for local setup, checks and PR guidelines. Issues labelled [`good first issue`](https://github.com/yigitardakidiman/gitfetch-readme-generator/labels/good%20first%20issue) are a good place to start.
 
 ### 💜 Contributors
 
