@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to GitFetch are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Existing embed URLs are treated as public API: a change that stops an existing README embed from rendering is a major version.
+
+## [Unreleased]
+
+## [1.3.0] - 2026-12-20
+
+### Added
+
+- **Link dock:** clickable terminal-style link badges under the card, served by the new `/api/badge` endpoint, with a Studio toggle and ready-to-paste README snippets.
+- **Compressed embed config:** Studio now encodes the `config` value as `z1.` + deflate-raw + base64url when that is shorter. Wide ASCII cards that used to exceed GitHub's ~4 KB image URL limit now fit (the largest card went from 14.9 KB to 1.7 KB). ([#6], [#17])
+- Studio warns when the embed URL gets too long for GitHub to render. ([#17])
+- Studio drafts are saved in the browser and restored on the next visit; drafts and JSON imports are sanitized.
+- ASCII engine: image analysis, auto-optimize, background detection and subject cropping; image/text source tabs, paste support and a font size slider.
+- Optional `GITHUB_TOKEN` support (raises the GitHub API limit from 60 to 5,000 requests per hour) and an account uptime field.
+- Unit tests with `node --test` (`npm test`).
+- `CONTRIBUTING.md` and a pull request template. ([#21])
+
+### Changed
+
+- `/api/svg` and Studio share the same card limits: `asciiWidth` is clamped to 20–140 (previously 10–200), up to 100 fields, 200 ASCII lines and 250 columns. Out-of-range values are clamped, not rejected. ([#15])
+- The animated background uses a 2D canvas instead of three.js; the `three` dependency was removed.
+- README split into English (`README.md`) and Turkish (`README.tr.md`), with a contributors section. ([#18])
+- Links and the Studio's fallback origin now point to `gitfetch.kidiman.com`. ([#20])
+
+### Fixed
+
+- Studio only shows "Copied" when the clipboard write actually succeeded, and shows an error otherwise. ([#14])
+
+### Security
+
+- `/api/svg` hardening: username validation, config size and field limits, clamped numeric parameters, and sanitized SVG colors, fonts and themes.
+
+## [1.2.0] - 2026-10-11
+
+### Added
+
+- Redesigned landing page with a live 8-theme switcher.
+- Tokyo Night terminal color theme.
+- Vector terminal SVG favicon.
+- MIT license.
+
+### Changed
+
+- Refined Studio UI and responsive SVG preview.
+
+## [1.0.0] - 2026-08-28
+
+First public version.
+
+### Added
+
+- Neofetch-style SVG card generator (`/api/svg`) that turns a GitHub avatar into ASCII art next to a terminal info panel.
+- ASCII engine with edge detection, dithering and custom character sets.
+- Studio for editing the card, with GitHub profile import and JSON import/export.
+- GitHub API module for profile and repository stats.
+- Landing page with a live terminal preview.
+- Languages and LinkedIn fields fetched from the GitHub profile. ([#1])
+
+[Unreleased]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.0.0...v1.2.0
+[1.0.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/releases/tag/v1.0.0
+[#1]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/1
+[#6]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/6
+[#14]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/14
+[#15]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/15
+[#17]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/17
+[#18]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/18
+[#20]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/20
+[#21]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/21
