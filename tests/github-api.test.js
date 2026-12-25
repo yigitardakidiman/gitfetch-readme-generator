@@ -196,3 +196,66 @@ test('fetchGitHubUser surfaces clear errors for 403 rate limit, 429, and 404', a
   });
   await assert.rejects(() => fetchGitHubUser('missing-user', { fetchImpl: notFound }), /not found/i);
 });
+
+const okJson = (body) => ({ ok: true, status: 200, json: async () => body });
+const sampleUser = {
+  login: 'octocat',
+  public_repos: 150,
+  followers: 1,
+  following: 2,
+  created_at: '2020-01-15T00:00:00Z'
+};
+
+test('fetchGitHubUser passes cache and abort options to every request', async () => {
+  const inits = [];
+  const signal = new AbortController().signal;
+  const mockFetch = async (url, init) => {
+    inits.push(init);
+    if (url.includes('/repos?')) return okJson(Array.from({ length: 100 }, () => ({ stargazers_count: 1 })));
+    return okJson(url.includes('/social_accounts') ? [] : sampleUser);
+  };
+
+  await fetchGitHubUser('octocat', { fetchImpl: mockFetch, revalidate: 3600, signal });
+  assert.equal(inits.length, 4);
+  for (const init of inits) {
+    assert.deepEqual(init.next, { revalidate: 3600 });
+    assert.equal(init.signal, signal);
+  }
+
+  inits.length = 0;
+  await fetchGitHubUser('octocat', { fetchImpl: mockFetch, includeSocial: false });
+  assert.equal(inits.length, 3);
+  assert.equal(inits.some((init) => 'next' in init || 'signal' in init), false);
+});
+
+test('fetchGitHubUser retries without the token when GitHub rejects it', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const auth = [];
+  const mockFetch = async (url, init) => {
+    auth.push(init.headers.Authorization);
+    if (init.headers.Authorization) return { ok: false, status: 401, headers: new Headers() };
+    return okJson(url.includes('/users/octocat/') ? [] : sampleUser);
+  };
+
+  const result = await fetchGitHubUser('octocat', { fetchImpl: mockFetch, token: 'expired' });
+  assert.equal(result.followers, 1);
+  assert.deepEqual(auth, ['Bearer expired', undefined, undefined, undefined]);
+});
+
+test('fetchGitHubUser reports when the star count is incomplete', async () => {
+  const withRepos = (repos) => async (url) => {
+    if (url.includes('/repos?')) return repos(url);
+    return okJson(url.includes('/social_accounts') ? [] : sampleUser);
+  };
+  const failed = { ok: false, status: 502 };
+  const page = okJson(Array.from({ length: 100 }, () => ({ stargazers_count: 1 })));
+
+  const all = await fetchGitHubUser('octocat', { fetchImpl: withRepos(() => page) });
+  assert.equal(all.starsLoaded, true);
+  const none = await fetchGitHubUser('octocat', { fetchImpl: withRepos(() => failed) });
+  assert.equal(none.starsLoaded, false);
+  const partial = await fetchGitHubUser('octocat', {
+    fetchImpl: withRepos((url) => (url.includes('&page=2&') ? failed : page))
+  });
+  assert.equal(partial.starsLoaded, false);
+});
