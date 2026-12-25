@@ -13,6 +13,7 @@ import {
   generateLinkBadgeSvg,
   buildReadmeEmbedSnippet
 } from '@/lib/link-dock';
+import TerminalBlockEditor from '@/components/TerminalBlockEditor';
 import {
   Copy,
   Download,
@@ -35,6 +36,7 @@ export default function PreviewPanel({
   state,
   onShowToast,
   onToggleLinkDock,
+  onTerminalScriptChange,
   copied,
   copyToClipboard
 }) {
@@ -517,115 +519,124 @@ export default function PreviewPanel({
 
         {/* TAB 2: INTERACTIVE DOM TERMINAL */}
         {activeTab === 'terminal' && (
-          <div
-            className="w-full max-w-[920px] my-auto rounded-xl border border-[#30363d] overflow-hidden shadow-2xl transition-all"
-            style={{ backgroundColor: theme.cardBg }}
-          >
-            {/* Terminal Window Header Bar */}
+          <div className="w-full my-auto flex flex-col items-center gap-4 min-w-0">
             <div
-              className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between"
-              style={{ backgroundColor: 'rgba(0,0,0,0.22)' }}
+              className="shrink-0 w-full max-w-[920px] rounded-xl border border-[#30363d] overflow-hidden shadow-2xl transition-all"
+              style={{ backgroundColor: theme.cardBg }}
             >
-              <div className="flex items-center gap-2">
-                {(theme.dots || ['#ff5555', '#f1fa8c', '#50fa7b']).map((dot, idx) => (
-                  <span
-                    key={idx}
-                    className="w-3 h-3 rounded-full inline-block"
-                    style={{ backgroundColor: dot }}
-                  />
-                ))}
-              </div>
-              <span className="text-xs font-mono opacity-60" style={{ color: theme.text || '#c9d1d9' }}>
-                {state.headerTitle} — neofetch
-              </span>
-              <div className="w-12" />
-            </div>
-
-            {/* Terminal Body */}
-            <div
-              className="p-6 flex gap-[0.8rem] items-start transition-all overflow-x-auto"
-              style={{ color: theme.text }}
-            >
-              {/* ASCII Column */}
+              {/* Terminal Window Header Bar */}
               <div
-                className="font-mono whitespace-pre shrink-0 select-all"
-                style={{ color: theme.ascii, fontSize: `${asciiFontSize}px`, lineHeight: 1.2 }}
+                className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between"
+                style={{ backgroundColor: 'rgba(0,0,0,0.22)' }}
               >
-                {state.asciiLines.map((line, i) => (
-                  <div key={i}>{(line || '').trimEnd()}</div>
-                ))}
+                <div className="flex items-center gap-2">
+                  {(theme.dots || ['#ff5555', '#f1fa8c', '#50fa7b']).map((dot, idx) => (
+                    <span
+                      key={idx}
+                      className="w-3 h-3 rounded-full inline-block"
+                      style={{ backgroundColor: dot }}
+                    />
+                  ))}
+                </div>
+                <span className="text-xs font-mono opacity-60" style={{ color: theme.text || '#c9d1d9' }}>
+                  {state.headerTitle} — neofetch
+                </span>
+                <div className="w-12" />
               </div>
 
-              {/* Stats Column */}
-              <div className="flex-1 font-mono text-[13px] leading-[1.28] whitespace-pre select-all">
-                {statsLines.map((line, i) => {
-                  if (/^- .+ -{5,}/.test(line)) {
-                    const match = line.match(/^- (.+?) (-{5,})/);
-                    const sectionName = match ? match[1].trim() : line;
-                    return (
-                      <div key={i} className="font-bold text-[13px]" style={{ color: theme.title }}>
-                        <span style={{ color: theme.separator }}>- </span>
-                        {sectionName}{' '}
-                        <span style={{ color: theme.separator }}>
-                          {'-'.repeat(Math.max(5, 42 - sectionName.length))}
-                        </span>
-                      </div>
-                    );
-                  }
-                  if (i === 0 && !line.includes(':')) {
-                    return (
-                      <div key={i} className="font-bold text-[14px]" style={{ color: theme.title }}>
-                        {line}
-                      </div>
-                    );
-                  }
-                  if (/^-{3,}$/.test(line.trim()) || /^={3,}$/.test(line.trim())) {
-                    return (
-                      <div key={i} style={{ color: theme.separator }}>
-                        {line}
-                      </div>
-                    );
-                  }
-                  if (line.includes(':') && line.includes('..')) {
-                    const colonIdx = line.indexOf(':');
-                    const keyPart = line.substring(0, colonIdx + 1);
-                    const rest = line.substring(colonIdx + 1);
-                    const dotsMatch = rest.match(/^(\s*)(\.{2,})(\s+)(.*)/);
+              {/* Terminal Body */}
+              <div
+                className="p-6 flex gap-[0.8rem] items-start transition-all overflow-x-auto"
+                style={{ color: theme.text }}
+              >
+                {/* ASCII Column */}
+                <div
+                  className="font-mono whitespace-pre shrink-0 select-all"
+                  style={{ color: theme.ascii, fontSize: `${asciiFontSize}px`, lineHeight: 1.2 }}
+                >
+                  {state.asciiLines.map((line, i) => (
+                    <div key={i}>{(line || '').trimEnd()}</div>
+                  ))}
+                </div>
 
-                    if (dotsMatch) {
-                      const [, preSpace, dots, postSpace, value] = dotsMatch;
+                {/* Stats Column */}
+                <div className="flex-1 font-mono text-[13px] leading-[1.28] whitespace-pre select-all">
+                  {statsLines.map((line, i) => {
+                    if (/^- .+ -{5,}/.test(line)) {
+                      const match = line.match(/^- (.+?) (-{5,})/);
+                      const sectionName = match ? match[1].trim() : line;
+                      return (
+                        <div key={i} className="font-bold text-[13px]" style={{ color: theme.title }}>
+                          <span style={{ color: theme.separator }}>- </span>
+                          {sectionName}{' '}
+                          <span style={{ color: theme.separator }}>
+                            {'-'.repeat(Math.max(5, 42 - sectionName.length))}
+                          </span>
+                        </div>
+                      );
+                    }
+                    if (i === 0 && !line.includes(':')) {
+                      return (
+                        <div key={i} className="font-bold text-[14px]" style={{ color: theme.title }}>
+                          {line}
+                        </div>
+                      );
+                    }
+                    if (/^-{3,}$/.test(line.trim()) || /^={3,}$/.test(line.trim())) {
+                      return (
+                        <div key={i} style={{ color: theme.separator }}>
+                          {line}
+                        </div>
+                      );
+                    }
+                    if (line.includes(':') && line.includes('..')) {
+                      const colonIdx = line.indexOf(':');
+                      const keyPart = line.substring(0, colonIdx + 1);
+                      const rest = line.substring(colonIdx + 1);
+                      const dotsMatch = rest.match(/^(\s*)(\.{2,})(\s+)(.*)/);
+
+                      if (dotsMatch) {
+                        const [, preSpace, dots, postSpace, value] = dotsMatch;
+                        return (
+                          <div key={i}>
+                            <span className="font-semibold" style={{ color: theme.key }}>
+                              {keyPart}
+                            </span>
+                            <span style={{ color: theme.separator }}>{preSpace + dots}</span>
+                            <span style={{ color: theme.value }}>{postSpace + value}</span>
+                          </div>
+                        );
+                      }
+                    }
+                    if (line.includes(':')) {
+                      const colonIdx = line.indexOf(':');
+                      const keyPart = line.substring(0, colonIdx + 1);
+                      const valPart = line.substring(colonIdx + 1);
                       return (
                         <div key={i}>
                           <span className="font-semibold" style={{ color: theme.key }}>
                             {keyPart}
                           </span>
-                          <span style={{ color: theme.separator }}>{preSpace + dots}</span>
-                          <span style={{ color: theme.value }}>{postSpace + value}</span>
+                          <span style={{ color: theme.value }}>{valPart}</span>
                         </div>
                       );
                     }
-                  }
-                  if (line.includes(':')) {
-                    const colonIdx = line.indexOf(':');
-                    const keyPart = line.substring(0, colonIdx + 1);
-                    const valPart = line.substring(colonIdx + 1);
                     return (
-                      <div key={i}>
-                        <span className="font-semibold" style={{ color: theme.key }}>
-                          {keyPart}
-                        </span>
-                        <span style={{ color: theme.value }}>{valPart}</span>
+                      <div key={i} style={{ color: theme.text }}>
+                        {line || '\u00A0'}
                       </div>
                     );
-                  }
-                  return (
-                    <div key={i} style={{ color: theme.text }}>
-                      {line || '\u00A0'}
-                    </div>
-                  );
-                })}
+                  })}
+                </div>
               </div>
             </div>
+            <TerminalBlockEditor
+              script={state.terminalScript}
+              fields={state.fields}
+              onChange={onTerminalScriptChange}
+              copied={copied}
+              copyToClipboard={copyToClipboard}
+            />
           </div>
         )}
 
