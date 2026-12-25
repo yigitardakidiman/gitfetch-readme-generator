@@ -41,6 +41,7 @@ const INITIAL_STATE = {
   animateTypewriter: true,
   animateFade: false,
   includeLinkDock: true,
+  includeRepoLink: true, // the copied card links to the GitFetch repository
   terminalScript: null, // null = starter text generated from the fields
   themeKey: 'dracula',
   customThemeEnabled: false,
@@ -1006,6 +1007,9 @@ export default function StudioPage() {
             onShowToast={showToast}
             onToggleLinkDock={(enabled) =>
               setState((prev) => ({ ...prev, includeLinkDock: enabled }))
+            }
+            onToggleRepoLink={(enabled) =>
+              setState((prev) => ({ ...prev, includeRepoLink: enabled }))
             }
             onTerminalScriptChange={(terminalScript) =>
               setState((prev) => ({ ...prev, terminalScript }))

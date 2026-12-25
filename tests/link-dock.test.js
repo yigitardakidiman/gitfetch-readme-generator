@@ -344,6 +344,41 @@ test('buildReadmeEmbedSnippet formats HTML and Markdown with link dock on/off an
   assert.ok(sanitizedHtml.includes('alt="A &quot;B&quot; &lt;C&gt;"'));
 });
 
+test('buildReadmeEmbedSnippet links the card to cardHref only when it is a safe URL', () => {
+  const cardUrl = 'https://gitfetch.dev/api/svg?user=alice&theme=dracula';
+  const cardHref = 'https://github.com/alice/gitfetch';
+  const links = [{ id: 'web-0', label: 'Website', href: 'https://alice.dev', kind: 'web' }];
+  const badgeUrl = 'https://gitfetch.dev/api/badge?label=Website&theme=dracula';
+  const snippet = (options) =>
+    buildReadmeEmbedSnippet({ cardUrl, baseUrl: 'https://gitfetch.dev', cardHref, ...options });
+
+  const htmlCard = `<a href="${cardHref}"><img src="${cardUrl}" alt="GitFetch Terminal" /></a>`;
+  const mdCard = `[![GitFetch Terminal](${cardUrl})](${cardHref})`;
+
+  assert.equal(snippet({ format: 'html' }), htmlCard);
+  assert.equal(snippet({ format: 'md' }), mdCard);
+  assert.equal(
+    snippet({ format: 'html', links }),
+    [
+      '<p align="left">',
+      `  ${htmlCard}<br />`,
+      `  <a href="https://alice.dev"><img src="${badgeUrl}" alt="Website" /></a>`,
+      '</p>'
+    ].join('\n')
+  );
+  assert.equal(
+    snippet({ format: 'md', links }),
+    `${mdCard}\n\n[![Website](${badgeUrl})](https://alice.dev)`
+  );
+
+  for (const unsafe of ['', null, 'javascript:alert(1)']) {
+    assert.equal(
+      snippet({ format: 'html', cardHref: unsafe }),
+      `<img src="${cardUrl}" alt="GitFetch Terminal" />`
+    );
+  }
+});
+
 test('/api/badge GET route returns SVG with strict caching and security headers', async () => {
   const req = new Request(
     'https://gitfetch.dev/api/badge?label=Website&theme=cyberpunk&cardBg=%23121212&title=evil'
@@ -425,6 +460,11 @@ test('/api/badge escapes, cleans and shortens labels', async () => {
   assert.equal(badgeLabel(await fetchBadge({ label: 'My\ufffe Site\uffff' })), 'My Site');
   // The length limit must not cut an emoji in half.
   assert.equal(badgeLabel(await fetchBadge({ label: 'x'.repeat(31) + '🚀' })), 'x'.repeat(31));
+});
+
+test('sanitizeStudioConfig persists boolean includeRepoLink', () => {
+  assert.equal(sanitizeStudioConfig({ includeRepoLink: false }).statePatch.includeRepoLink, false);
+  assert.equal(sanitizeStudioConfig({ includeRepoLink: 'false' }), null);
 });
 
 test('sanitizeStudioConfig persists boolean includeLinkDock and ignores non-boolean values', () => {

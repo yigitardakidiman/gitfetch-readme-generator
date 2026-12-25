@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Cards copied from the Studio link to the GitFetch repository, so people who see a card can find the project. The **Link to GitFetch** button turns the link off. Existing embeds are not affected.
+- Links to the site show a preview image on social media and chat apps.
+
 ## [1.4.1] - 2026-12-25
 
 ### Added

@@ -31,8 +31,10 @@
 Aşağıdaki satırı profil `README.md` dosyanıza yapıştırın ve `KULLANICI_ADI` kısmını değiştirin:
 
 ```markdown
-![GitFetch](https://gitfetch.kidiman.com/api/svg?user=KULLANICI_ADI&theme=matrix)
+[![GitFetch](https://gitfetch.kidiman.com/api/svg?user=KULLANICI_ADI&theme=matrix)](https://github.com/yigitardakidiman/gitfetch-readme-generator)
 ```
+
+Kart, başkaları da GitFetch'i bulabilsin diye bu repoya bağlantı verir. Bağlantı isteğe bağlıdır: Studio'da **Link to GitFetch** butonuyla kapatabilirsiniz.
 
 Görsel dışa aktarma yok, build adımı yok: kart her istekte yeniden oluşturulur. ASCII art, alanlar ve renkler üzerinde tam kontrol için [Studio'yu](https://gitfetch.kidiman.com/studio) kullanın ve ürettiği gömme kodunu kopyalayın.
 
