@@ -187,7 +187,7 @@ GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
 | Stil | Tailwind CSS 3.4 |
 | ASCII motoru | Özel Sobel kenar algılama + Floyd–Steinberg dithering |
 | SVG dışa aktarma | CSS animasyonlu, elle yazılmış SVG renderer |
-| Smooth scroll | Lenis (`@studio-freight/lenis`) |
+| Smooth scroll | Lenis (`lenis`) |
 | Arka plan efekti | HTML5 2D Canvas (landing page glitch efekti) |
 | İkonlar | Lucide React |
 | Testler | Node.js yerleşik test runner (`node --test`) |

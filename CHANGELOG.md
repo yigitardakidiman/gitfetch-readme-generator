@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Clickable terminal block:** the Studio's Interactive CLI tab can now turn a short script into a `<pre>` block with aligned rows and real links, ready to paste into a README without any image.
 
+### Changed
+
+- Smooth scrolling uses the `lenis` package instead of the deprecated `@studio-freight/lenis`, and `lucide-react` is updated to 1.x. ([#11])
+
 ## [1.4.0] - 2026-12-25
 
 ### Added
@@ -102,6 +106,7 @@ First public version.
 [#6]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/6
 [#7]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/7
 [#10]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/10
+[#11]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/11
 [#12]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/12
 [#14]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/14
 [#15]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/15
