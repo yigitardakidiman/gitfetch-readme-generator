@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-25
+
 ### Added
 
 - The landing page links to the GitHub repository and shows its star count, updated every 5 minutes, in the navbar and in its own section.
@@ -83,7 +85,8 @@ First public version.
 - Landing page with a live terminal preview.
 - Languages and LinkedIn fields fetched from the GitHub profile. ([#1])
 
-[Unreleased]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.0.0...v1.2.0
 [1.0.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/releases/tag/v1.0.0
