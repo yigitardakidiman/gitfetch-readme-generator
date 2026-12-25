@@ -107,6 +107,20 @@ GitHub, `<img>` ile gömülen SVG'lerin içindeki bağlantıları devre dışı 
 
 </details>
 
+<details>
+<summary><strong>Tıklanabilir terminal bloğu</strong></summary>
+
+<br />
+
+Bağlantılar düz `<pre>` metninin içinde de çalışır; yani görsel kullanmadan terminal tarzı bir bölüm ekleyebilirsiniz. Studio'da **Interactive CLI** sekmesini açın, metni düzenleyin ve HTML'i kopyalayın:
+
+```text
+$ ls projects/
+[Projem](https://github.com/KULLANICI_ADI/project) :: ne işe yarar ([demo](https://example.com))
+```
+
+</details>
+
 ## 🎨 Temalar
 
 | Tema | Anahtar | Arka plan |

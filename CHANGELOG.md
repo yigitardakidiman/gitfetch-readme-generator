@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Clickable terminal block:** the Studio's Interactive CLI tab can now turn a short script into a `<pre>` block with aligned rows and real links, ready to paste into a README without any image.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added

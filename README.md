@@ -107,6 +107,20 @@ GitHub disables links inside SVGs embedded with `<img>`. The Studio therefore tu
 
 </details>
 
+<details>
+<summary><strong>Clickable terminal block</strong></summary>
+
+<br />
+
+Links also keep working inside plain `<pre>` text, so you can add a terminal‑style section without any image. Open **Interactive CLI** in the Studio, edit the text and copy the HTML:
+
+```text
+$ ls projects/
+[My project](https://github.com/USERNAME/project) :: what it does ([demo](https://example.com))
+```
+
+</details>
+
 ## 🎨 Themes
 
 | Theme | Key | Background |

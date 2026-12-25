@@ -40,6 +40,7 @@ const INITIAL_STATE = {
   animateTypewriter: true,
   animateFade: false,
   includeLinkDock: true,
+  terminalScript: null, // null = starter text generated from the fields
   themeKey: 'dracula',
   customThemeEnabled: false,
   customTheme: {
@@ -1002,6 +1003,9 @@ export default function StudioPage() {
             onShowToast={showToast}
             onToggleLinkDock={(enabled) =>
               setState((prev) => ({ ...prev, includeLinkDock: enabled }))
+            }
+            onTerminalScriptChange={(terminalScript) =>
+              setState((prev) => ({ ...prev, terminalScript }))
             }
             copied={copied}
             copyToClipboard={copyToClipboard}
