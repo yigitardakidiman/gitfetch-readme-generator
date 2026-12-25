@@ -190,7 +190,7 @@ gitfetch-readme-generator/
 │   ├── api/badge/route.js      # Tıklanabilir link dock rozetleri
 │   ├── api/svg/route.js        # Canlı SVG API
 │   ├── studio/page.jsx         # 4 adımlı Studio
-│   ├── page.jsx                # Landing page
+│   ├── page.jsx                # Landing page, yıldız sayısını yükler
 │   ├── layout.jsx              # Kök layout
 │   └── globals.css             # Global stiller
 ├── components/
@@ -199,6 +199,7 @@ gitfetch-readme-generator/
 │   ├── CustomThemePicker.jsx   # Özel renk oluşturucu
 │   ├── FieldEditor.jsx         # Sürükle & bırak alan editörü
 │   ├── Header.jsx              # Studio başlık çubuğu
+│   ├── LandingPage.jsx         # Landing page (arayüz)
 │   ├── LetterGlitch.jsx        # 2D canvas glitch arka plan
 │   ├── PreviewPanel.jsx        # Canlı önizleme ve gömme kodu
 │   └── SmoothScroll.jsx        # Lenis scroll wrapper
@@ -213,6 +214,7 @@ gitfetch-readme-generator/
 │   ├── link-dock.js            # Link dock yardımcıları
 │   ├── neofetch-builder.js     # İstatistik → terminal çıktısı
 │   ├── presets.js              # Temalar ve şablonlar
+│   ├── repo.js                 # Repo adresi
 │   ├── studio-config.js        # Taslak / içe aktarma temizliği
 │   ├── svg-exporter.js         # Güvenli SVG string üretici
 │   ├── tech-badges.js          # Teknoloji rozeti tanımları

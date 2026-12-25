@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The landing page links to the GitHub repository and shows its star count, updated hourly.
+
 ### Changed
 
 - GitHub API responses are cached for an hour, so repeated cards for the same user don't use up the rate limit. ([#3])

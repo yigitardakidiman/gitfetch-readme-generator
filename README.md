@@ -190,7 +190,7 @@ gitfetch-readme-generator/
 │   ├── api/badge/route.js      # Clickable link dock badges
 │   ├── api/svg/route.js        # Live SVG API
 │   ├── studio/page.jsx         # 4-step Studio
-│   ├── page.jsx                # Landing page
+│   ├── page.jsx                # Landing page, loads the star count
 │   ├── layout.jsx              # Root layout
 │   └── globals.css             # Global styles
 ├── components/
@@ -199,6 +199,7 @@ gitfetch-readme-generator/
 │   ├── CustomThemePicker.jsx   # Custom color builder
 │   ├── FieldEditor.jsx         # Drag & drop field editor
 │   ├── Header.jsx              # Studio header bar
+│   ├── LandingPage.jsx         # Landing page (UI)
 │   ├── LetterGlitch.jsx        # 2D canvas glitch background
 │   ├── PreviewPanel.jsx        # Live preview and embed code
 │   └── SmoothScroll.jsx        # Lenis scroll wrapper
@@ -213,6 +214,7 @@ gitfetch-readme-generator/
 │   ├── link-dock.js            # Link dock helpers
 │   ├── neofetch-builder.js     # Stats → terminal output
 │   ├── presets.js              # Themes and templates
+│   ├── repo.js                 # Repository address
 │   ├── studio-config.js        # Draft / import sanitizing
 │   ├── svg-exporter.js         # Safe SVG string builder
 │   ├── tech-badges.js          # Tech badge definitions
