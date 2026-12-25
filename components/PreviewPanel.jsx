@@ -13,6 +13,7 @@ import {
   generateLinkBadgeSvg,
   buildReadmeEmbedSnippet
 } from '@/lib/link-dock';
+import { GITFETCH_REPO_URL } from '@/lib/repo';
 import TerminalBlockEditor from '@/components/TerminalBlockEditor';
 import {
   Copy,
@@ -36,6 +37,7 @@ export default function PreviewPanel({
   state,
   onShowToast,
   onToggleLinkDock,
+  onToggleRepoLink,
   onTerminalScriptChange,
   copied,
   copyToClipboard
@@ -165,6 +167,8 @@ export default function PreviewPanel({
   );
 
   const includeLinkDock = state.includeLinkDock !== false;
+  const includeRepoLink = state.includeRepoLink !== false;
+  const cardHref = includeRepoLink ? GITFETCH_REPO_URL : '';
   const activeCustomTheme = state.customThemeEnabled ? state.customTheme : null;
   const hasLinkDockInEmbed = includeLinkDock && clickableLinks.length > 0;
 
@@ -293,7 +297,8 @@ export default function PreviewPanel({
         themeKey: state.themeKey,
         customTheme: activeCustomTheme,
         format: embedFormat,
-        includeLinkDock
+        includeLinkDock,
+        cardHref
       }),
     [
       shortApiUrl,
@@ -302,7 +307,8 @@ export default function PreviewPanel({
       state.themeKey,
       activeCustomTheme,
       embedFormat,
-      includeLinkDock
+      includeLinkDock,
+      cardHref
     ]
   );
 
@@ -315,7 +321,8 @@ export default function PreviewPanel({
         themeKey: state.themeKey,
         customTheme: activeCustomTheme,
         format: embedFormat,
-        includeLinkDock
+        includeLinkDock,
+        cardHref
       }),
     [
       liveApiUrl,
@@ -324,7 +331,8 @@ export default function PreviewPanel({
       state.themeKey,
       activeCustomTheme,
       embedFormat,
-      includeLinkDock
+      includeLinkDock,
+      cardHref
     ]
   );
 
@@ -435,6 +443,29 @@ export default function PreviewPanel({
           >
             <ExternalLink className={`w-3.5 h-3.5 ${hasLinkDockInEmbed ? 'text-[#3fb950]' : ''}`} />
             <span>Links ({clickableLinks.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (onToggleRepoLink) {
+                onToggleRepoLink(!includeRepoLink);
+              }
+            }}
+            aria-pressed={includeRepoLink}
+            className={`flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-md border transition-colors ${
+              includeRepoLink
+                ? 'bg-[#238636]/20 hover:bg-[#238636]/30 text-[#3fb950] border-[#3fb950]/40'
+                : 'bg-[#0d1117] hover:bg-[#21262d] text-[#8b949e] hover:text-[#c9d1d9] border-[#30363d]'
+            }`}
+            title={
+              includeRepoLink
+                ? 'Your card links to the GitFetch repository (click to remove the link)'
+                : 'Your card has no link (click to link it to the GitFetch repository)'
+            }
+          >
+            <Link2 className={`w-3.5 h-3.5 ${includeRepoLink ? 'text-[#3fb950]' : ''}`} />
+            <span>Link to GitFetch</span>
           </button>
 
           <button

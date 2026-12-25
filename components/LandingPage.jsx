@@ -15,10 +15,10 @@ import { COLOR_THEMES } from '@/lib/presets';
 import { getDefaultAsciiAvatar } from '@/lib/ascii-engine';
 import { buildStatsLines } from '@/lib/neofetch-builder';
 import { generateSvgCard } from '@/lib/svg-exporter';
-import { GITFETCH_REPO } from '@/lib/repo';
+import { GITFETCH_REPO, GITFETCH_REPO_URL } from '@/lib/repo';
 import LetterGlitch from '@/components/LetterGlitch';
 
-const REPO_URL = `https://github.com/${GITFETCH_REPO}`;
+const REPO_URL = GITFETCH_REPO_URL;
 
 const HERO_FIELDS = [
   { key: 'OS', value: 'Windows 10' },

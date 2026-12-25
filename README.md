@@ -31,8 +31,10 @@
 Paste this into your profile `README.md` and replace `USERNAME`:
 
 ```markdown
-![GitFetch](https://gitfetch.kidiman.com/api/svg?user=USERNAME&theme=matrix)
+[![GitFetch](https://gitfetch.kidiman.com/api/svg?user=USERNAME&theme=matrix)](https://github.com/yigitardakidiman/gitfetch-readme-generator)
 ```
+
+The card links to this repository so others can find GitFetch. The link is optional: in the Studio, turn it off with **Link to GitFetch**.
 
 No image exports, no build step: the card is rendered on request. For full control over the ASCII art, fields and colors, use the [Studio](https://gitfetch.kidiman.com/studio) and copy the embed code it generates.
 
