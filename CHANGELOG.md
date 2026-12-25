@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- GitHub API responses are cached for an hour, so repeated cards for the same user don't use up the rate limit. ([#3])
+- Cards are cached by the CDN for one hour instead of 24, and for five minutes when GitHub was unavailable.
+
+### Fixed
+
+- Repos, stars, followers, following and account uptime stay live in cards made with the Studio. Existing embed URLs pick this up without changes; hand-written rows and cards with a custom title are left as they are. If GitHub is unavailable, the values saved in `config` are shown. ([#5])
+- An expired or revoked `GITHUB_TOKEN` no longer breaks GitHub requests; they are retried without it.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added
@@ -65,6 +75,8 @@ First public version.
 [1.2.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.0.0...v1.2.0
 [1.0.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/releases/tag/v1.0.0
 [#1]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/1
+[#3]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/3
+[#5]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/5
 [#6]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/6
 [#14]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/14
 [#15]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/15

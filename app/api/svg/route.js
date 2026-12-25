@@ -1,11 +1,12 @@
-import { fetchGitHubUser } from '@/lib/github-api';
-import { analyzeImageForAscii, CHAR_SETS, getDefaultAsciiAvatar, rgbaToAscii } from '@/lib/ascii-engine';
-import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
-import { buildStatsLines } from '@/lib/neofetch-builder';
-import { COLOR_THEMES } from '@/lib/presets';
-import { generateSvgCard } from '@/lib/svg-exporter';
-import { decodeConfigParam } from '@/lib/config-decode';
-import { ASCII_LIMITS, FIELD_LIMITS, clampAsciiWidth, limitAsciiLines, limitFields } from '@/lib/limits';
+import { fetchGitHubUser } from '../../../lib/github-api.js';
+import { analyzeImageForAscii, CHAR_SETS, getDefaultAsciiAvatar, rgbaToAscii } from '../../../lib/ascii-engine.js';
+import { PRESET_ASCII_LIBRARY } from '../../../lib/ascii-presets.js';
+import { buildStatsLines } from '../../../lib/neofetch-builder.js';
+import { COLOR_THEMES } from '../../../lib/presets.js';
+import { generateSvgCard } from '../../../lib/svg-exporter.js';
+import { decodeConfigParam } from '../../../lib/config-decode.js';
+import { hasLiveFields, isGitHubTitle, refreshLiveFields } from '../../../lib/live-stats.js';
+import { ASCII_LIMITS, FIELD_LIMITS, clampAsciiWidth, limitAsciiLines, limitFields } from '../../../lib/limits.js';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 
@@ -18,6 +19,13 @@ const MAX_FIELDS = FIELD_LIMITS.count;
 const MAX_KEY_LENGTH = FIELD_LIMITS.key;
 const MAX_VALUE_LENGTH = FIELD_LIMITS.value;
 const MAX_TITLE_LENGTH = 120;
+// GitHub API responses are reused for this long, in seconds.
+const GITHUB_REVALIDATE = 3600;
+// Studio cards already carry values to show, so a slow API must not hold them up.
+const LIVE_STATS_TIMEOUT_MS = 3000;
+const CARD_MAX_AGE = 3600;
+// Cards drawn while GitHub was unavailable should be replaced soon.
+const DEGRADED_CARD_MAX_AGE = 300;
 const GITHUB_USERNAME_RE = /^[a-zA-Z0-9_-]{1,39}$/;
 
 function parseClampedNumber(raw, defaultVal, min, max, isInt = false) {
@@ -104,6 +112,19 @@ async function fetchAvatarAscii(avatarUrl, width = 54, asciiOptions = {}) {
   return null;
 }
 
+async function fetchLiveStats(user) {
+  try {
+    return await fetchGitHubUser(user, {
+      revalidate: GITHUB_REVALIDATE,
+      signal: AbortSignal.timeout(LIVE_STATS_TIMEOUT_MS),
+      includeSocial: false
+    });
+  } catch (e) {
+    console.warn(`Live stats unavailable for ${user}, using config values:`, e?.message || e);
+    return null;
+  }
+}
+
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const user = sanitizeUsername(searchParams.get('user') || searchParams.get('username'));
@@ -173,6 +194,7 @@ export async function GET(request) {
   ];
 
   let customTheme = null;
+  let githubDegraded = false;
 
   // Attempt to load compressed custom config from URL parameter
   if (configParam) {
@@ -196,15 +218,6 @@ export async function GET(request) {
               if (sanitizedLines.length > 0) {
                 asciiLines = sanitizedLines;
                 loadedCustomAscii = true;
-              }
-            }
-            if (!loadedCustomAscii && !presetAsciiKey && user) {
-              try {
-                const directAvatarUrl = `https://github.com/${user}.png?size=200`;
-                const serverAscii = await fetchAvatarAscii(directAvatarUrl, targetAsciiWidth, asciiOptions);
-                if (serverAscii && serverAscii.length > 0) asciiLines = serverAscii;
-              } catch (e) {
-                console.warn("Config avatar fetch error:", e);
               }
             }
             if (Array.isArray(decoded.fields)) {
@@ -231,6 +244,21 @@ export async function GET(request) {
             if (decoded.customTheme && typeof decoded.customTheme === 'object' && !Array.isArray(decoded.customTheme)) {
               customTheme = decoded.customTheme;
             }
+
+            const needsAvatar = !loadedCustomAscii && !presetAsciiKey && user;
+            const needsLiveStats =
+              Array.isArray(decoded.fields) && isGitHubTitle(title, user) && hasLiveFields(fields);
+            const [serverAscii, liveStats] = await Promise.all([
+              needsAvatar
+                ? fetchAvatarAscii(`https://github.com/${user}.png?size=200`, targetAsciiWidth, asciiOptions)
+                : null,
+              needsLiveStats ? fetchLiveStats(user) : null
+            ]);
+            if (serverAscii && serverAscii.length > 0) asciiLines = serverAscii;
+            if (needsLiveStats) {
+              fields = refreshLiveFields(fields, liveStats);
+              githubDegraded = !liveStats?.starsLoaded;
+            }
           }
         }
       } catch (e) {
@@ -239,7 +267,8 @@ export async function GET(request) {
     }
   } else if (user) {
     try {
-      const data = await fetchGitHubUser(user);
+      const data = await fetchGitHubUser(user, { revalidate: GITHUB_REVALIDATE });
+      githubDegraded = !data.starsLoaded;
       title = `${data.username}@github`;
 
       const profileFields = [];
@@ -296,6 +325,7 @@ export async function GET(request) {
         }
       }
     } catch (e) {
+      githubDegraded = true;
       console.warn("API route GitHub fetch fallback:", e);
     }
   }
@@ -321,10 +351,12 @@ export async function GET(request) {
     animateTypewriter
   });
 
+  const maxAge = githubDegraded ? DEGRADED_CARD_MAX_AGE : CARD_MAX_AGE;
+
   return new Response(svgContent, {
     headers: {
       'Content-Type': 'image/svg+xml;charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      'Cache-Control': `public, max-age=${maxAge}, s-maxage=${maxAge}`,
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline';",
     },

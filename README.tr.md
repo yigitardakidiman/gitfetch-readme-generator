@@ -40,7 +40,7 @@ Görsel dışa aktarma yok, build adımı yok: kart her istekte yeniden oluştur
 
 - **Sobel ASCII motoru:** kenar algılama, histogram normalizasyonu, Floyd–Steinberg dithering ve arka plan temizliği ile her avatarı keskin ASCII art'a dönüştürür.
 - **8 hazır tema** ve özel renk paleti oluşturucu.
-- **Canlı SVG API:** kart her istekte oluşturulur, böylece hep güncel kalır.
+- **Canlı SVG API:** repo, yıldız, takipçi sayıları ve hesap yaşı, kartı yapıştırdıktan sonra da güncellenir. Studio'da hazırlanan kartlar da buna dahil.
 - **Tıklanabilir link dock:** web siteniz, e-postanız ve sosyal hesaplarınız için tema uyumlu `/api/badge` butonları; GitHub'da tıklanabilir kalır.
 - **Sürükle & bırak alan editörü:** bölüm başlıkları, boş satırlar ve otomatik taslak kaydı.
 - **CSS terminal animasyonları:** yanıp sönen imleç, daktilo ve kademeli belirme; saf CSS olduğu için GitHub'da çalışır.
@@ -92,6 +92,26 @@ Görsel dışa aktarma yok, build adımı yok: kart her istekte yeniden oluştur
 </details>
 
 <details>
+<summary><strong>Hangi değerler canlı kalır</strong></summary>
+
+<br />
+
+Studio'da hazırlanan kartlarda şu satırlar, Studio'nun ürettiği biçimde kaldıkları sürece GitHub'dan yenilenir:
+
+| Satır | Biçim |
+|---|---|
+| `Repos` | `18 \| Stars: 16` |
+| `Followers` | `28 \| Following: 27` |
+| `Uptime` | `2 years, 0 months, 9 days` (yalnızca GitHub hesabının yaşıyla uyuşuyorsa) |
+
+- Diğer satırlar yazdığınız gibi kalır. Bir sayının sabit kalmasını istiyorsanız farklı biçimde yazın, örneğin `18 repo`.
+- Kart başlığı `KULLANICI_ADI@github` olmalıdır. `ben@laptop` gibi özel bir başlıkta tüm satırlar kaydettiğiniz değerlerde kalır.
+- GitHub'a ulaşılamazsa ya da istek sınırı dolarsa kart, `config` içindeki değerleri gösterir.
+- Sayılar ve kartlar birer saat önbellekte tutulur. GitHub da README görsellerini önbelleğe aldığı için bir değişikliğin görünmesi birkaç saat sürebilir.
+
+</details>
+
+<details>
 <summary><strong>Tıklanabilir link dock (<code>/api/badge</code>)</strong></summary>
 
 <br />
@@ -135,7 +155,7 @@ npm run dev                  # http://localhost:3000
 npm test                     # birim testleri
 ```
 
-Token olmadan `/api/svg`, IP başına saatte **60** GitHub API isteği yapabilir. `.env.local` dosyasında okuma yetkili bir `GITHUB_TOKEN` tanımlarsanız bu sınır **5.000**'e çıkar:
+GitHub API yanıtları bir saat önbellekte tutulur. Token olmadan `/api/svg`, IP başına saatte **60** GitHub API isteği yapabilir; önbellekte olmayan bir kart en az iki istek harcar. `.env.local` dosyasında okuma yetkili bir `GITHUB_TOKEN` tanımlarsanız bu sınır **5.000**'e çıkar:
 
 ```env
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
@@ -189,6 +209,7 @@ gitfetch-readme-generator/
 │   ├── config-decode.js        # Sunucu tarafı config çözme
 │   ├── github-api.js           # GitHub profil çekici
 │   ├── limits.js               # Ortak kart limitleri (Studio + API)
+│   ├── live-stats.js           # Studio kartlarında GitHub sayılarını yeniler
 │   ├── link-dock.js            # Link dock yardımcıları
 │   ├── neofetch-builder.js     # İstatistik → terminal çıktısı
 │   ├── presets.js              # Temalar ve şablonlar
