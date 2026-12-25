@@ -3,7 +3,7 @@
 > **Durum: bakılacak.** Bu dal henüz `main`'e birleştirilmek için değil. Kapsama uyup uymadığına karar verilecek.
 > Bu dosya yalnızca incelemek için; birleştirmeden önce silinmeli.
 
-Tarih: 25 Aralık 2026. Hiçbiri için önceden açılmış bir issue yoktu. İhtiyaç, profil README'sinin altındaki tıklanabilir bölümden çıktı.
+Tarih: 25 Aralık 2026. Başlarken hiçbiri için önceden açılmış bir issue yoktu. İhtiyaç, profil README'sinin altındaki tıklanabilir bölümden çıktı.
 
 ## Ne yapıldı
 
@@ -36,7 +36,7 @@ Aynı metinden temalı bir kart çiziyor. GitHub, SVG içindeki linkleri kapatt�
 - [ ] Terminal bloğu GitFetch'e girsin mi?
 - [ ] Linkli kart girsin mi, yoksa yalnızca profil için mi kalsın? İki iş ayrı commit'te, kart tek başına çıkarılabilir.
 - [ ] Girecekse kart nasıl sunulsun: Studio'dan indirme mi, satır başına bir API ucu mu?
-- [ ] Girecekse `CONTRIBUTING.md`'ye uygun olarak issue açılsın.
+- [x] İnceleme için issue açıldı: [#23](https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/23)
 - [ ] Kart girecekse README'ler ve CHANGELOG'a eklensin (şu an yalnızca terminal bloğu yazılı).
 
 ## Bilinen sınırlar
