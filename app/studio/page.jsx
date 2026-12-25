@@ -22,7 +22,7 @@ import {
 import { ASCII_WIDTH, limitAsciiLines, limitFields } from '@/lib/limits';
 import { COLOR_THEMES } from '@/lib/presets';
 import { useClipboardCopy } from '@/lib/use-clipboard-copy';
-import { fetchGitHubUser } from '@/lib/github-api';
+import { importGitHubProfile } from '@/lib/studio-import';
 import { DEFAULT_HEADER_TITLE, usernameFromTitle } from '@/lib/header-title';
 import { imageToAscii, getDefaultAsciiAvatar, analyzeImageElement } from '@/lib/ascii-engine';
 import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
@@ -378,7 +378,7 @@ export default function StudioPage() {
     if (!ghInput.trim()) return showToast('Please enter a GitHub username.');
     setIsFetchingGh(true);
     try {
-      const data = await fetchGitHubUser(ghInput.trim());
+      const data = await importGitHubProfile(ghInput.trim());
 
       const newTitle = `${data.username}@github`;
       const newSep = '-'.repeat(newTitle.length);
@@ -439,7 +439,7 @@ export default function StudioPage() {
     try {
       let targetUrl = lastFetchedAvatarUrl;
       if (!targetUrl) {
-        const data = await fetchGitHubUser(username);
+        const data = await importGitHubProfile(username);
         if (data && data.avatarUrl) {
           targetUrl = data.avatarUrl;
           setLastFetchedAvatarUrl(targetUrl);

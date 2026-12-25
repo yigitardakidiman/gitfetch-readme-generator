@@ -170,7 +170,7 @@ npm test                     # birim testleri
 npm run lint                 # ESLint
 ```
 
-GitHub API yanıtları 15 dakika önbellekte tutulur. Token olmadan `/api/svg`, IP başına saatte **60** GitHub API isteği yapabilir; önbellekte olmayan bir kart en az iki istek harcar. `.env.local` dosyasında okuma yetkili bir `GITHUB_TOKEN` tanımlarsanız bu sınır **5.000**'e çıkar:
+GitHub API yanıtları 15 dakika önbellekte tutulur. Token olmadan sunucu, IP başına saatte **60** GitHub API isteği yapabilir. Önbellekte olmayan bir kart en az iki, Studio'da profil içe aktarma yaklaşık üç istek harcar. `.env.local` dosyasında okuma yetkili bir `GITHUB_TOKEN` tanımlarsanız bu sınır **5.000**'e çıkar:
 
 ```env
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
@@ -203,6 +203,7 @@ GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
 gitfetch-readme-generator/
 ├── app/
 │   ├── api/badge/route.js      # Tıklanabilir link dock rozetleri
+│   ├── api/github-user/route.js # Studio içe aktarması için profil verisi
 │   ├── api/svg/route.js        # Canlı SVG API
 │   ├── studio/page.jsx         # 4 adımlı Studio
 │   ├── page.jsx                # Landing page, yıldız sayısını yükler
@@ -233,6 +234,7 @@ gitfetch-readme-generator/
 │   ├── presets.js              # Temalar ve şablonlar
 │   ├── repo.js                 # Repo adresi
 │   ├── studio-config.js        # Taslak / içe aktarma temizliği
+│   ├── studio-import.js        # Studio için GitHub profili içe aktarma
 │   ├── svg-exporter.js         # Güvenli SVG string üretici
 │   ├── tech-badges.js          # Teknoloji rozeti tanımları
 │   └── use-clipboard-copy.js   # Geri bildirimli pano kopyalama hook'u

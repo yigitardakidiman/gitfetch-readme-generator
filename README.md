@@ -170,7 +170,7 @@ npm test                     # unit tests
 npm run lint                 # ESLint
 ```
 
-GitHub API responses are cached for 15 minutes. Without a token, `/api/svg` can make **60** GitHub API requests per hour per IP, and a card that isn't cached needs at least two. Set a read‑only `GITHUB_TOKEN` in `.env.local` to raise this to **5,000**:
+GitHub API responses are cached for 15 minutes. Without a token, the server can make **60** GitHub API requests per hour per IP. A card that isn't cached needs at least two, and a Studio profile import about three. Set a read‑only `GITHUB_TOKEN` in `.env.local` to raise this to **5,000**:
 
 ```env
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
@@ -203,6 +203,7 @@ GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
 gitfetch-readme-generator/
 ├── app/
 │   ├── api/badge/route.js      # Clickable link dock badges
+│   ├── api/github-user/route.js # Profile data for the Studio import
 │   ├── api/svg/route.js        # Live SVG API
 │   ├── studio/page.jsx         # 4-step Studio
 │   ├── page.jsx                # Landing page, loads the star count
@@ -233,6 +234,7 @@ gitfetch-readme-generator/
 │   ├── presets.js              # Themes and templates
 │   ├── repo.js                 # Repository address
 │   ├── studio-config.js        # Draft / import sanitizing
+│   ├── studio-import.js        # GitHub profile import for the Studio
 │   ├── svg-exporter.js         # Safe SVG string builder
 │   ├── tech-badges.js          # Tech badge definitions
 │   └── use-clipboard-copy.js   # Clipboard hook with feedback
