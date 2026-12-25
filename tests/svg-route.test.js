@@ -151,3 +151,20 @@ test('/api/svg does not use GitHub stats for custom titles or cards without stat
   await renderCard({ config: encodeConfigRaw({ ...CONFIG, fields: [{ key: 'OS', value: 'Linux' }] }) });
   assert.equal(apiCalls.length, 0);
 });
+
+test('/api/svg never loads GitHub data for an untouched or blank Studio title', async (t) => {
+  mockGitHub(t);
+  const requests = () => globalThis.fetch.mock.calls.map((call) => String(call.arguments[0]));
+
+  // presetAscii is empty, so a real user would get their avatar downloaded.
+  for (const [user, headerTitle] of [['username', 'username@github'], ['user', '']]) {
+    const config = encodeConfigRaw({ ...CONFIG, headerTitle });
+    const { text, cacheControl } = await renderCard({ user, presetAscii: '', config });
+    assertSnapshot(text);
+    assert.equal(cacheControl, 'public, max-age=3600, s-maxage=3600');
+  }
+  assert.deepEqual(requests(), []);
+
+  await renderCard({ presetAscii: '', config: encodeConfigRaw(CONFIG) });
+  assert.ok(requests().some((url) => url === 'https://github.com/alice.png?size=200'));
+});

@@ -23,6 +23,7 @@ import { ASCII_WIDTH, limitAsciiLines, limitFields } from '@/lib/limits';
 import { COLOR_THEMES } from '@/lib/presets';
 import { useClipboardCopy } from '@/lib/use-clipboard-copy';
 import { fetchGitHubUser } from '@/lib/github-api';
+import { DEFAULT_HEADER_TITLE, usernameFromTitle } from '@/lib/header-title';
 import { imageToAscii, getDefaultAsciiAvatar, analyzeImageElement } from '@/lib/ascii-engine';
 import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines, mergeSideBySide, buildMarkdownCodeBlock } from '@/lib/neofetch-builder';
@@ -34,7 +35,7 @@ import {
 } from '@/lib/studio-config';
 
 const INITIAL_STATE = {
-  headerTitle: 'username@github',
+  headerTitle: DEFAULT_HEADER_TITLE,
   headerSeparator: '---------------',
   animateCursor: true,
   animateTypewriter: true,
@@ -429,9 +430,11 @@ export default function StudioPage() {
   };
 
   const handleRestoreGitHubAvatar = async () => {
-    const rawUser = state.headerTitle.split('@')[0] || ghInput || 'username';
+    const rawUser = usernameFromTitle(state.headerTitle) || ghInput;
     const username = rawUser.trim().replace(/^@/, '');
-    showToast(`Fetching @${username} GitHub avatar...`);
+    if (!username && !lastFetchedAvatarUrl) return showToast('Please enter a GitHub username.');
+    const label = username ? `@${username}` : 'GitHub';
+    showToast(`Fetching ${label} avatar...`);
     try {
       let targetUrl = lastFetchedAvatarUrl;
       if (!targetUrl) {
@@ -443,7 +446,7 @@ export default function StudioPage() {
       }
       if (targetUrl) {
         await handleImageLoaded(targetUrl, 'github');
-        showToast(`@${username} avatar restored!`);
+        showToast(`${label} avatar restored!`);
       } else {
         showToast('GitHub avatar not found.');
       }

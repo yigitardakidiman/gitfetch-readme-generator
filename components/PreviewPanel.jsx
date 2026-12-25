@@ -6,6 +6,7 @@ import { PRESET_ASCII_LIBRARY } from '@/lib/ascii-presets';
 import { buildStatsLines, mergeSideBySide, buildMarkdownCodeBlock, buildHtmlPreBlock } from '@/lib/neofetch-builder';
 import { generateSvgCard } from '@/lib/svg-exporter';
 import { stripFieldIds } from '@/lib/studio-config';
+import { usernameFromTitle } from '@/lib/header-title';
 import { EMBED_URL_LENGTH, encodeConfig, encodeConfigRaw } from '@/lib/config-codec';
 import {
   extractClickableLinks,
@@ -181,7 +182,8 @@ export default function PreviewPanel({
     const baseUrl = origin;
 
     const asciiParams = new URLSearchParams();
-    asciiParams.set('user', state.headerTitle.split('@')[0] || 'user');
+    const embedUser = usernameFromTitle(state.headerTitle);
+    if (embedUser) asciiParams.set('user', embedUser);
     asciiParams.set('theme', state.themeKey);
     if (hasBuiltInPreset) asciiParams.set('presetAscii', state.activeAsciiPreset);
     if (state.animateCursor) asciiParams.set('cursor', 'true');

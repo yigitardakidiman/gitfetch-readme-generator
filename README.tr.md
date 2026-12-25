@@ -208,6 +208,7 @@ gitfetch-readme-generator/
 │   ├── config-codec.js         # Gömme config kodlaması (sıkıştırılmış + eski biçim)
 │   ├── config-decode.js        # Sunucu tarafı config çözme
 │   ├── github-api.js           # GitHub profil çekici
+│   ├── header-title.js         # Kart başlığı → GitHub kullanıcı adı
 │   ├── limits.js               # Ortak kart limitleri (Studio + API)
 │   ├── live-stats.js           # Studio kartlarında GitHub sayılarını yeniler
 │   ├── link-dock.js            # Link dock yardımcıları
