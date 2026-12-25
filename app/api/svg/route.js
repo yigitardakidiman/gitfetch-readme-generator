@@ -1,5 +1,6 @@
 import { fetchGitHubUser } from '../../../lib/github-api.js';
 import { analyzeImageForAscii, CHAR_SETS, getDefaultAsciiAvatar, rgbaToAscii } from '../../../lib/ascii-engine.js';
+import { decodeAvatar, downloadAvatar } from '../../../lib/avatar-image.js';
 import { PRESET_ASCII_LIBRARY } from '../../../lib/ascii-presets.js';
 import { buildStatsLines } from '../../../lib/neofetch-builder.js';
 import { COLOR_THEMES } from '../../../lib/presets.js';
@@ -7,8 +8,6 @@ import { generateSvgCard } from '../../../lib/svg-exporter.js';
 import { decodeConfigParam } from '../../../lib/config-decode.js';
 import { hasLiveFields, isGitHubTitle, refreshLiveFields } from '../../../lib/live-stats.js';
 import { ASCII_LIMITS, FIELD_LIMITS, clampAsciiWidth, limitAsciiLines, limitFields } from '../../../lib/limits.js';
-import { PNG } from 'pngjs';
-import jpeg from 'jpeg-js';
 
 export const runtime = 'nodejs';
 
@@ -59,38 +58,10 @@ async function fetchAvatarAscii(avatarUrl, width = 54, asciiOptions = {}) {
       ? (avatarUrl.includes('?') ? `${avatarUrl}&s=200` : `${avatarUrl}?s=200`)
       : avatarUrl;
 
-    const res = await fetch(targetUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'image/png,image/jpeg,image/*;q=0.9'
-      }
-    });
+    const buffer = await downloadAvatar(targetUrl);
+    const decoded = buffer && decodeAvatar(buffer);
 
-    if (!res.ok) return null;
-    const arrayBuffer = await res.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    let decoded = null;
-
-    // 1. Try PNG decoding
-    try {
-      const png = PNG.sync.read(buffer);
-      if (png && png.width && png.height && png.data) {
-        decoded = { width: png.width, height: png.height, data: png.data };
-      }
-    } catch (_) {}
-
-    // 2. Try JPEG decoding if PNG failed
-    if (!decoded) {
-      try {
-        const jpg = jpeg.decode(buffer, { useTolerantDecoder: true, maxMemoryUsageInMB: 512 });
-        if (jpg && jpg.width && jpg.height && jpg.data) {
-          decoded = { width: jpg.width, height: jpg.height, data: jpg.data };
-        }
-      } catch (_) {}
-    }
-
-    if (decoded && decoded.data) {
+    if (decoded) {
       const tuned = analyzeImageForAscii(decoded.data, decoded.width, decoded.height);
       const smart = tuned?.params || {};
       return rgbaToAscii(decoded.data, decoded.width, decoded.height, {

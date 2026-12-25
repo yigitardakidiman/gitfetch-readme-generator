@@ -205,6 +205,7 @@ gitfetch-readme-generator/
 ├── lib/
 │   ├── ascii-engine.js         # Sobel, dithering, edge detection
 │   ├── ascii-presets.js        # Built-in ASCII art
+│   ├── avatar-image.js         # Avatar download and decoding limits
 │   ├── config-codec.js         # Embed config encoding (compressed + legacy)
 │   ├── config-decode.js        # Server-side config decoding
 │   ├── github-api.js           # GitHub profile fetcher
