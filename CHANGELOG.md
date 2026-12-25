@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - GitHub API responses are cached for an hour, so repeated cards for the same user don't use up the rate limit. ([#3])
 - Cards are cached by the CDN for one hour instead of 24, and for five minutes when GitHub was unavailable.
+- Upgraded to Next.js 16 and ESLint 9. Running the project yourself now requires Node.js 20.9 or newer. ([#2])
 
 ### Fixed
 
@@ -26,7 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
-- The unused image optimization endpoint (`/_next/image`) is turned off, and `nanoid` and `source-map-js` are updated to patched versions. ([#2])
+- The unused image optimization endpoint (`/_next/image`) is turned off, and `nanoid` and `source-map-js` are updated to patched versions. Together with the Next.js upgrade, `npm audit` is clean. ([#2])
 
 ## [1.3.0] - 2026-12-20
 

@@ -13,7 +13,7 @@ Thanks for taking the time to contribute! Bug reports, ideas, docs fixes and cod
 
 ## Local setup
 
-Requires **Node.js ≥ 18**.
+Requires **Node.js ≥ 20.9**.
 
 ```bash
 git clone https://github.com/<your-username>/gitfetch-readme-generator.git

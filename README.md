@@ -4,7 +4,7 @@
 
 **Terminal‑style profile cards for your GitHub README: your avatar as ASCII art next to a neofetch‑style stats panel, served as a live SVG.**
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://gitfetch.kidiman.com/)
@@ -144,7 +144,7 @@ You can also build your own palette with **Custom Color Palette** in the Studio.
 
 ## 🛠 Run it yourself
 
-Requires **Node.js ≥ 18**.
+Requires **Node.js ≥ 20.9**.
 
 ```bash
 git clone https://github.com/yigitardakidiman/gitfetch-readme-generator.git
@@ -169,7 +169,7 @@ GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 14 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | Styling | Tailwind CSS 3.4 |
 | ASCII engine | Custom Sobel edge detection + Floyd–Steinberg dithering |
 | SVG export | Hand‑built SVG renderer with CSS animations |
