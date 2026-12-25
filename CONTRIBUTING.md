@@ -47,9 +47,12 @@ Most logic lives in `lib/` and can be tested without a browser.
 ## Before you open a pull request
 
 ```bash
+npm run lint    # no ESLint errors or warnings
 npm test        # all tests must pass
 npm run build   # the production build must succeed
 ```
+
+GitHub Actions runs the same three commands on every pull request.
 
 Please also:
 
@@ -75,7 +78,7 @@ chore: bump next to 14.2.x
 ## Pull request flow
 
 1. Fork the repo and create a branch: `git checkout -b fix/short-description`
-2. Make your change, run `npm test` and `npm run build`
+2. Make your change, run `npm run lint`, `npm test` and `npm run build`
 3. Push and open a PR against `main`, linking the issue (`Closes #12`)
 4. A maintainer will review it. Small follow-up commits are fine; no need to squash.
 

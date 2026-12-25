@@ -547,7 +547,7 @@ export default function LandingPage({ repoStars = null }) {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
             <span className="text-[#c9d1d9] font-bold">gitfetch</span>
-            <span>// v1.3.0 — Terminal Profile Cards for GitHub</span>
+            <span>{'//'} v1.3.0 — Terminal Profile Cards for GitHub</span>
           </div>
           <div>Inspired by neofetch &amp; Andrew6rant</div>
         </div>

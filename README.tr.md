@@ -153,6 +153,7 @@ npm install
 cp .env.example .env.local   # opsiyonel, aşağıya bakın
 npm run dev                  # http://localhost:3000
 npm test                     # birim testleri
+npm run lint                 # ESLint
 ```
 
 GitHub API yanıtları bir saat önbellekte tutulur. Token olmadan `/api/svg`, IP başına saatte **60** GitHub API isteği yapabilir; önbellekte olmayan bir kart en az iki istek harcar. `.env.local` dosyasında okuma yetkili bir `GITHUB_TOKEN` tanımlarsanız bu sınır **5.000**'e çıkar:
