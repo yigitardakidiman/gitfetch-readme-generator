@@ -205,6 +205,7 @@ gitfetch-readme-generator/
 ├── lib/
 │   ├── ascii-engine.js         # Sobel, dithering, kenar algılama
 │   ├── ascii-presets.js        # Hazır ASCII art
+│   ├── avatar-image.js         # Avatar indirme ve çözme sınırları
 │   ├── config-codec.js         # Gömme config kodlaması (sıkıştırılmış + eski biçim)
 │   ├── config-decode.js        # Sunucu tarafı config çözme
 │   ├── github-api.js           # GitHub profil çekici
