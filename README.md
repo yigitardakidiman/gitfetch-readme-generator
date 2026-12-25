@@ -40,7 +40,7 @@ No image exports, no build step: the card is rendered on request. For full contr
 
 - **Sobel ASCII engine:** edge detection, histogram normalization, Floyd–Steinberg dithering and background cleanup turn any avatar into sharp ASCII art.
 - **8 built‑in themes** plus a custom color palette builder.
-- **Live SVG API:** the card is generated on every request, so it stays up to date.
+- **Live SVG API:** repos, stars, followers and account uptime keep updating after you paste the card, including cards made in the Studio.
 - **Clickable link dock:** theme‑matched `/api/badge` buttons for your website, email and socials, which stay clickable on GitHub.
 - **Drag & drop field editor** with section headers, blank lines and automatic draft saving.
 - **CSS terminal animations:** blinking cursor, typewriter and fade‑in, pure CSS, so they work on GitHub.
@@ -92,6 +92,26 @@ Open [`/studio`](https://gitfetch.kidiman.com/studio) and follow the 4 steps:
 </details>
 
 <details>
+<summary><strong>Which values stay live</strong></summary>
+
+<br />
+
+In a card made with the Studio, these rows are refreshed from GitHub as long as they keep the format the Studio generates:
+
+| Row | Format |
+|---|---|
+| `Repos` | `18 \| Stars: 16` |
+| `Followers` | `28 \| Following: 27` |
+| `Uptime` | `2 years, 0 months, 9 days` (only if it matches the age of the GitHub account) |
+
+- Every other row stays exactly as you wrote it. To keep a number fixed, write it in a different format, for example `18 repos`.
+- The card title must be `USERNAME@github`. With a custom title such as `me@laptop`, all rows keep the values you saved.
+- If GitHub can't be reached or the rate limit is used up, the card shows the values saved in `config`.
+- Stats and cards are cached for an hour each, and GitHub caches README images too, so a change can take a few hours to show up.
+
+</details>
+
+<details>
 <summary><strong>Clickable link dock (<code>/api/badge</code>)</strong></summary>
 
 <br />
@@ -135,7 +155,7 @@ npm run dev                  # http://localhost:3000
 npm test                     # unit tests
 ```
 
-Without a token, `/api/svg` can make **60** GitHub API requests per hour per IP. Set a read‑only `GITHUB_TOKEN` in `.env.local` to raise this to **5,000**:
+GitHub API responses are cached for an hour. Without a token, `/api/svg` can make **60** GitHub API requests per hour per IP, and a card that isn't cached needs at least two. Set a read‑only `GITHUB_TOKEN` in `.env.local` to raise this to **5,000**:
 
 ```env
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
@@ -189,6 +209,7 @@ gitfetch-readme-generator/
 │   ├── config-decode.js        # Server-side config decoding
 │   ├── github-api.js           # GitHub profile fetcher
 │   ├── limits.js               # Shared card limits (Studio + API)
+│   ├── live-stats.js           # Refreshes GitHub stats in Studio cards
 │   ├── link-dock.js            # Link dock helpers
 │   ├── neofetch-builder.js     # Stats → terminal output
 │   ├── presets.js              # Themes and templates
