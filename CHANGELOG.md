@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- The landing page links to the GitHub repository and shows its star count, updated hourly, in the navbar and in its own section.
+- The landing page links to the GitHub repository and shows its star count, updated every 5 minutes, in the navbar and in its own section.
 - ESLint setup, and a GitHub Actions workflow that runs lint, tests and the build on every pull request. ([#10])
 
 ### Changed
