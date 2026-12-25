@@ -509,7 +509,7 @@ export default function LandingPage({ repoStars = null }) {
                 Is it open source and free to self-host?
               </h3>
               <p className="text-sm text-[#9ca3af] leading-relaxed">
-                Yes. Built with Next.js 14, Tailwind CSS, and pure Node.js/Canvas image processing
+                Yes. Built with Next.js 16, Tailwind CSS, and pure Node.js/Canvas image processing
                 with zero external database dependencies—ready for one-click Vercel deployment.
               </p>
             </div>
