@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Repos, stars, followers, following and account uptime stay live in cards made with the Studio. Existing embed URLs pick this up without changes; hand-written rows and cards with a custom title are left as they are. If GitHub is unavailable, the values saved in `config` are shown. ([#5])
 - An expired or revoked `GITHUB_TOKEN` no longer breaks GitHub requests; they are retried without it.
 - `/api/svg` stops waiting for an avatar after 5 seconds and skips images over 2 MB or 16 megapixels, showing the default ASCII art instead. ([#4])
+- `/api/badge` labels can no longer break the SVG with characters XML doesn't allow, or end in half an emoji when shortened. ([#12])
 
 ## [1.3.0] - 2026-12-20
 
@@ -88,6 +89,7 @@ First public version.
 [#6]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/6
 [#7]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/7
 [#10]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/10
+[#12]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/12
 [#14]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/14
 [#15]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/15
 [#17]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/17

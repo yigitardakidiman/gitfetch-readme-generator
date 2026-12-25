@@ -367,6 +367,66 @@ test('/api/badge GET route returns SVG with strict caching and security headers'
   assert.ok(body.includes('Website'));
 });
 
+async function fetchBadge(params) {
+  const res = await getBadgeRoute(
+    new Request(`https://gitfetch.dev/api/badge?${new URLSearchParams(params)}`)
+  );
+  assert.equal(res.status, 200);
+  return res.text();
+}
+
+const badgeLabel = (svg) => svg.match(/<title>(.*)<\/title>/s)[1];
+
+test('/api/badge falls back to theme colors for invalid color params', async () => {
+  const expected = await fetchBadge({ label: 'Website', theme: 'nord' });
+  const invalid = [
+    'red',
+    '#zzz',
+    '#12345',
+    '123456',
+    'url(javascript:alert(1))',
+    '#fff;}</style><script>alert(1)</script>',
+    '#fff" onload="alert(1)',
+    '#fff\n#000'
+  ];
+
+  for (const color of ['cardBg', 'separator', 'title', 'key', 'value']) {
+    for (const value of invalid) {
+      const svg = await fetchBadge({ label: 'Website', theme: 'nord', [color]: value });
+      assert.equal(svg, expected, `${color}=${value}`);
+    }
+  }
+
+  // One bad color must not discard the valid ones.
+  const mixed = await fetchBadge({ label: 'Website', theme: 'nord', title: '#abc', key: 'red' });
+  assert.equal(mixed, expected.replace(`fill="${COLOR_THEMES.nord.title}"`, 'fill="#abc"'));
+});
+
+test('/api/badge falls back to dracula for unknown themes', async () => {
+  const expected = await fetchBadge({ label: 'Website', theme: 'dracula' });
+  for (const theme of ['nope', '', 'constructor', '__proto__', '"><script>']) {
+    assert.equal(await fetchBadge({ label: 'Website', theme }), expected, theme);
+  }
+});
+
+test('/api/badge escapes, cleans and shortens labels', async () => {
+  const injected = await fetchBadge({ label: '"/><script>x</script>' });
+  assert.equal(injected.includes('<script'), false);
+  assert.equal(badgeLabel(injected), '&quot;/&gt;&lt;script&gt;x&lt;/script&gt;');
+
+  assert.equal(badgeLabel(await fetchBadge({ label: 'My\r\n\tSite\u0000\u0007\u001b\u007f' })), 'My Site');
+  assert.equal(badgeLabel(await fetchBadge({ label: '\u0000\n ' })), 'Link');
+
+  const long = await fetchBadge({ label: 'x'.repeat(5000) });
+  assert.equal(badgeLabel(long), 'x'.repeat(32));
+  assert.ok(long.includes('width="283"'));
+
+  // Not allowed in XML at all, so the SVG would not render.
+  assert.equal(badgeLabel(await fetchBadge({ label: 'My\ufffe Site\uffff' })), 'My Site');
+  // The length limit must not cut an emoji in half.
+  assert.equal(badgeLabel(await fetchBadge({ label: 'x'.repeat(31) + '🚀' })), 'x'.repeat(31));
+});
+
 test('sanitizeStudioConfig persists boolean includeLinkDock and ignores non-boolean values', () => {
   const off = sanitizeStudioConfig({ includeLinkDock: false });
   assert.ok(off);
