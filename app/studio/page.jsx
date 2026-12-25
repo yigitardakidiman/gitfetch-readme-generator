@@ -12,7 +12,7 @@ import {
   Cpu,
   ListTree,
   Palette,
-  Github,
+  CloudDownload,
   RotateCcw,
   Check,
   Wand2,
@@ -672,7 +672,7 @@ export default function StudioPage() {
                 <div className="bg-[#161b22] border border-[#30363d] rounded-lg p-3.5 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#c9d1d9] flex items-center gap-1.5">
-                      <Github className="w-3.5 h-3.5 text-[#58a6ff]" />
+                      <CloudDownload className="w-3.5 h-3.5 text-[#58a6ff]" />
                       GitHub Profile Auto-Import
                     </span>
                     {lastFetchedAvatarUrl && (
