@@ -107,7 +107,7 @@ In a card made with the Studio, these rows are refreshed from GitHub as long as 
 - Every other row stays exactly as you wrote it. To keep a number fixed, write it in a different format, for example `18 repos`.
 - The card title must be `USERNAME@github`. With a custom title such as `me@laptop`, all rows keep the values you saved.
 - If GitHub can't be reached or the rate limit is used up, the card shows the values saved in `config`.
-- Stats and cards are cached for an hour each, and GitHub caches README images too, so a change can take a few hours to show up.
+- Stats and cards are cached for 15 minutes each, and GitHub caches README images too, so a change can take up to about an hour to show up.
 
 </details>
 
@@ -156,7 +156,7 @@ npm test                     # unit tests
 npm run lint                 # ESLint
 ```
 
-GitHub API responses are cached for an hour. Without a token, `/api/svg` can make **60** GitHub API requests per hour per IP, and a card that isn't cached needs at least two. Set a read‑only `GITHUB_TOKEN` in `.env.local` to raise this to **5,000**:
+GitHub API responses are cached for 15 minutes. Without a token, `/api/svg` can make **60** GitHub API requests per hour per IP, and a card that isn't cached needs at least two. Set a read‑only `GITHUB_TOKEN` in `.env.local` to raise this to **5,000**:
 
 ```env
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx

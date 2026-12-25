@@ -107,7 +107,7 @@ Studio'da hazırlanan kartlarda şu satırlar, Studio'nun ürettiği biçimde ka
 - Diğer satırlar yazdığınız gibi kalır. Bir sayının sabit kalmasını istiyorsanız farklı biçimde yazın, örneğin `18 repo`.
 - Kart başlığı `KULLANICI_ADI@github` olmalıdır. `ben@laptop` gibi özel bir başlıkta tüm satırlar kaydettiğiniz değerlerde kalır.
 - GitHub'a ulaşılamazsa ya da istek sınırı dolarsa kart, `config` içindeki değerleri gösterir.
-- Sayılar ve kartlar birer saat önbellekte tutulur. GitHub da README görsellerini önbelleğe aldığı için bir değişikliğin görünmesi birkaç saat sürebilir.
+- Sayılar ve kartlar 15'er dakika önbellekte tutulur. GitHub da README görsellerini önbelleğe aldığı için bir değişikliğin görünmesi yaklaşık bir saati bulabilir.
 
 </details>
 
@@ -156,7 +156,7 @@ npm test                     # birim testleri
 npm run lint                 # ESLint
 ```
 
-GitHub API yanıtları bir saat önbellekte tutulur. Token olmadan `/api/svg`, IP başına saatte **60** GitHub API isteği yapabilir; önbellekte olmayan bir kart en az iki istek harcar. `.env.local` dosyasında okuma yetkili bir `GITHUB_TOKEN` tanımlarsanız bu sınır **5.000**'e çıkar:
+GitHub API yanıtları 15 dakika önbellekte tutulur. Token olmadan `/api/svg`, IP başına saatte **60** GitHub API isteği yapabilir; önbellekte olmayan bir kart en az iki istek harcar. `.env.local` dosyasında okuma yetkili bir `GITHUB_TOKEN` tanımlarsanız bu sınır **5.000**'e çıkar:
 
 ```env
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
