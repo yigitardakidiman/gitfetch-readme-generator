@@ -79,7 +79,7 @@ test('/api/svg refreshes GitHub stats for raw and compressed configs', async (t)
     assert.ok(text.includes(formatAccountUptime(CREATED_AT)));
     assert.match(text, /Windows 11/);
     assert.match(text, /Hand written host/);
-    assert.equal(cacheControl, 'public, max-age=3600, s-maxage=3600');
+    assert.equal(cacheControl, 'public, max-age=900, s-maxage=900');
   }
 });
 
@@ -161,7 +161,7 @@ test('/api/svg never loads GitHub data for an untouched or blank Studio title', 
     const config = encodeConfigRaw({ ...CONFIG, headerTitle });
     const { text, cacheControl } = await renderCard({ user, presetAscii: '', config });
     assertSnapshot(text);
-    assert.equal(cacheControl, 'public, max-age=3600, s-maxage=3600');
+    assert.equal(cacheControl, 'public, max-age=900, s-maxage=900');
   }
   assert.deepEqual(requests(), []);
 

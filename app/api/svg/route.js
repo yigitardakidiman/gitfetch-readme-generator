@@ -20,10 +20,10 @@ const MAX_KEY_LENGTH = FIELD_LIMITS.key;
 const MAX_VALUE_LENGTH = FIELD_LIMITS.value;
 const MAX_TITLE_LENGTH = 120;
 // GitHub API responses are reused for this long, in seconds.
-const GITHUB_REVALIDATE = 3600;
+const GITHUB_REVALIDATE = 900;
 // Studio cards already carry values to show, so a slow API must not hold them up.
 const LIVE_STATS_TIMEOUT_MS = 3000;
-const CARD_MAX_AGE = 3600;
+const CARD_MAX_AGE = 900;
 // Cards drawn while GitHub was unavailable should be replaced soon.
 const DEGRADED_CARD_MAX_AGE = 300;
 const GITHUB_USERNAME_RE = /^[a-zA-Z0-9_-]{1,39}$/;

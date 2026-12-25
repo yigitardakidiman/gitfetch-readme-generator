@@ -2,7 +2,8 @@ import LandingPage from '@/components/LandingPage';
 import { fetchRepoStars } from '@/lib/github-api';
 import { GITFETCH_REPO } from '@/lib/repo';
 
-export const revalidate = 3600;
+// Seconds before the star count is loaded again.
+export const revalidate = 300;
 
 export default async function Page() {
   let repoStars = null;

@@ -8,13 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- The landing page links to the GitHub repository and shows its star count, updated hourly, in the navbar and in its own section.
+- The landing page links to the GitHub repository and shows its star count, updated every 5 minutes, in the navbar and in its own section.
 - ESLint setup, and a GitHub Actions workflow that runs lint, tests and the build on every pull request. ([#10])
 
 ### Changed
 
-- GitHub API responses are cached for an hour, so repeated cards for the same user don't use up the rate limit. ([#3])
-- Cards are cached by the CDN for one hour instead of 24, and for five minutes when GitHub was unavailable.
+- GitHub API responses are cached for 15 minutes, so repeated cards for the same user don't use up the rate limit. ([#3])
+- Cards are cached by the CDN for 15 minutes instead of 24 hours, and for five minutes when GitHub was unavailable.
 - Upgraded to Next.js 16 and ESLint 9. Running the project yourself now requires Node.js 20.9 or newer. ([#2])
 
 ### Fixed
