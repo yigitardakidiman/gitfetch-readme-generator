@@ -97,12 +97,12 @@ export default function LandingPage({ repoStars = null }) {
               className="bg-[#0d1117] border border-[#30363d] hover:border-[#58a6ff] text-[#58a6ff] px-2.5 py-1 rounded text-xs font-bold font-mono flex items-center gap-1.5 transition-colors"
             >
               <Terminal className="w-3.5 h-3.5 text-[#3fb950]" />
-              <span>$ gitfetch</span>
+              <span className="whitespace-nowrap">$ gitfetch</span>
             </Link>
             <span className="text-xs text-[#8b949e] font-mono hidden sm:inline-block">v1.3.0</span>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-6 text-xs font-mono text-[#8b949e] overflow-x-auto">
+          <div className="hidden md:flex items-center gap-6 text-xs font-mono text-[#8b949e] overflow-x-auto">
             <a href="#themes" className="hover:text-[#58a6ff] transition-colors whitespace-nowrap">
               /themes
             </a>
@@ -114,7 +114,23 @@ export default function LandingPage({ repoStars = null }) {
             </a>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={GITFETCH_REPO}
+              className="flex items-center gap-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] hover:border-[#8b949e] text-[#c9d1d9] hover:text-white text-xs font-mono px-2.5 py-2 rounded-md transition-colors"
+            >
+              <Star className="w-3.5 h-3.5 text-[#e3b341]" aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">GitHub</span>
+              {repoStars !== null && (
+                <span className="font-bold text-white">
+                  {repoStars.toLocaleString('en-US')}
+                  <span className="sr-only">&nbsp;stars</span>
+                </span>
+              )}
+            </a>
             <Link
               href={`/studio?theme=${activeTheme}`}
               className="bg-[#238636] hover:bg-[#2ea043] text-white text-xs font-bold font-mono px-3.5 sm:px-4 py-2 rounded-md border border-[#3fb950]/40 shadow-sm flex items-center gap-2 transition-colors"

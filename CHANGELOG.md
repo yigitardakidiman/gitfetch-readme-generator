@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- The landing page links to the GitHub repository and shows its star count, updated hourly.
+- The landing page links to the GitHub repository and shows its star count, updated hourly, in the navbar and in its own section.
 
 ### Changed
 
