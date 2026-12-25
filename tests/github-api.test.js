@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchGitHubUser, formatAccountUptime } from '../lib/github-api.js';
+import { fetchGitHubUser, fetchRepoStars, formatAccountUptime } from '../lib/github-api.js';
 
 test('formatAccountUptime calculates exact UTC calendar durations', () => {
   assert.equal(
@@ -258,4 +258,25 @@ test('fetchGitHubUser reports when the star count is incomplete', async () => {
     fetchImpl: withRepos((url) => (url.includes('&page=2&') ? failed : page))
   });
   assert.equal(partial.starsLoaded, false);
+});
+
+test('fetchRepoStars returns the star count and passes cache options', async () => {
+  const calls = [];
+  const mockFetch = async (url, init) => {
+    calls.push({ url, init });
+    return okJson({ stargazers_count: 12 });
+  };
+  assert.equal(await fetchRepoStars('alice/repo', { fetchImpl: mockFetch, revalidate: 3600 }), 12);
+  assert.equal(calls[0].url, 'https://api.github.com/repos/alice/repo');
+  assert.deepEqual(calls[0].init.next, { revalidate: 3600 });
+});
+
+test('fetchRepoStars handles rejected tokens, failures and unexpected bodies', async () => {
+  const rejectsToken = async (_url, init) =>
+    init.headers.Authorization ? { ok: false, status: 401 } : okJson({ stargazers_count: 3 });
+  assert.equal(await fetchRepoStars('alice/repo', { fetchImpl: rejectsToken, token: 'expired' }), 3);
+
+  const failing = async () => ({ ok: false, status: 403 });
+  await assert.rejects(() => fetchRepoStars('alice/repo', { fetchImpl: failing }), /403/);
+  assert.equal(await fetchRepoStars('alice/repo', { fetchImpl: async () => okJson({}) }), null);
 });
