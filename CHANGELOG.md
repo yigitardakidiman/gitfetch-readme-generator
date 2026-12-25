@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Studio cards with the untouched `username@github` title no longer load the avatar and stats of whoever owns the `username` account on GitHub. This covers existing embeds too. ([#7])
 - Repos, stars, followers, following and account uptime stay live in cards made with the Studio. Existing embed URLs pick this up without changes; hand-written rows and cards with a custom title are left as they are. If GitHub is unavailable, the values saved in `config` are shown. ([#5])
 - An expired or revoked `GITHUB_TOKEN` no longer breaks GitHub requests; they are retried without it.
 
@@ -78,6 +79,7 @@ First public version.
 [#3]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/3
 [#5]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/5
 [#6]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/6
+[#7]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/7
 [#14]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/14
 [#15]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/15
 [#17]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/17

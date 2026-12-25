@@ -208,6 +208,7 @@ gitfetch-readme-generator/
 │   ├── config-codec.js         # Embed config encoding (compressed + legacy)
 │   ├── config-decode.js        # Server-side config decoding
 │   ├── github-api.js           # GitHub profile fetcher
+│   ├── header-title.js         # Card title → GitHub username
 │   ├── limits.js               # Shared card limits (Studio + API)
 │   ├── live-stats.js           # Refreshes GitHub stats in Studio cards
 │   ├── link-dock.js            # Link dock helpers

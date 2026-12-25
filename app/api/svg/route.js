@@ -5,6 +5,7 @@ import { buildStatsLines } from '../../../lib/neofetch-builder.js';
 import { COLOR_THEMES } from '../../../lib/presets.js';
 import { generateSvgCard } from '../../../lib/svg-exporter.js';
 import { decodeConfigParam } from '../../../lib/config-decode.js';
+import { isPlaceholderUser } from '../../../lib/header-title.js';
 import { hasLiveFields, isGitHubTitle, refreshLiveFields } from '../../../lib/live-stats.js';
 import { ASCII_LIMITS, FIELD_LIMITS, clampAsciiWidth, limitAsciiLines, limitFields } from '../../../lib/limits.js';
 import { PNG } from 'pngjs';
@@ -245,9 +246,16 @@ export async function GET(request) {
               customTheme = decoded.customTheme;
             }
 
-            const needsAvatar = !loadedCustomAscii && !presetAsciiKey && user;
+            // Older Studio URLs carry user=username for an untouched title and
+            // user=user for a blank one. Neither names the card's owner.
+            const configTitle = typeof decoded.headerTitle === 'string' ? decoded.headerTitle : title;
+            const configUser = isPlaceholderUser(user) || !configTitle.trim() ? null : user;
+
+            const needsAvatar = !loadedCustomAscii && !presetAsciiKey && configUser;
             const needsLiveStats =
-              Array.isArray(decoded.fields) && isGitHubTitle(title, user) && hasLiveFields(fields);
+              Array.isArray(decoded.fields) &&
+              isGitHubTitle(configTitle, configUser) &&
+              hasLiveFields(fields);
             const [serverAscii, liveStats] = await Promise.all([
               needsAvatar
                 ? fetchAvatarAscii(`https://github.com/${user}.png?size=200`, targetAsciiWidth, asciiOptions)
