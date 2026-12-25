@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-25
+
 ### Added
 
 - **Clickable terminal block:** the Studio's Interactive CLI tab can now turn a short script into a `<pre>` block with aligned rows and real links, ready to paste into a README without any image.
@@ -16,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- The Studio's GitHub import no longer fails with a rate limit error on shared networks. Profiles are loaded through the server, which can use `GITHUB_TOKEN`; the browser asks GitHub directly only if that fails.
+- The Studio's GitHub import no longer fails with a rate limit error on shared networks. Profiles are loaded through the server, which can use `GITHUB_TOKEN`; the browser asks GitHub directly only if that fails. ([#38])
 
 ## [1.4.0] - 2026-12-25
 
@@ -97,7 +99,8 @@ First public version.
 - Landing page with a live terminal preview.
 - Languages and LinkedIn fields fetched from the GitHub profile. ([#1])
 
-[Unreleased]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.0.0...v1.2.0
@@ -118,3 +121,4 @@ First public version.
 [#18]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/18
 [#20]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/20
 [#21]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/21
+[#38]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/38
