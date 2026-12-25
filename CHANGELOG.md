@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - GitHub API responses are cached for 15 minutes, so repeated cards for the same user don't use up the rate limit. ([#3])
 - Cards are cached by the CDN for 15 minutes instead of 24 hours, and for five minutes when GitHub was unavailable.
+- Upgraded to Next.js 16 and ESLint 9. Running the project yourself now requires Node.js 20.9 or newer. ([#2])
 
 ### Fixed
 
@@ -23,6 +24,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - An expired or revoked `GITHUB_TOKEN` no longer breaks GitHub requests; they are retried without it.
 - `/api/svg` stops waiting for an avatar after 5 seconds and skips images over 2 MB or 16 megapixels, showing the default ASCII art instead. ([#4])
 - `/api/badge` labels can no longer break the SVG with characters XML doesn't allow, or end in half an emoji when shortened. ([#12])
+
+### Security
+
+- The unused image optimization endpoint (`/_next/image`) is turned off, and `nanoid` and `source-map-js` are updated to patched versions. Together with the Next.js upgrade, `npm audit` is clean. ([#2])
 
 ## [1.3.0] - 2026-12-20
 
@@ -83,6 +88,7 @@ First public version.
 [1.2.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.0.0...v1.2.0
 [1.0.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/releases/tag/v1.0.0
 [#1]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/1
+[#2]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/2
 [#3]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/3
 [#4]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/4
 [#5]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/5

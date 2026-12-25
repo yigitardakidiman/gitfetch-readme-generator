@@ -4,7 +4,7 @@
 
 **GitHub README'niz için terminal tarzı profil kartları: avatarınız ASCII art olarak, yanında neofetch tarzı bir istatistik paneli, canlı SVG olarak sunulur.**
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Deploy](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://gitfetch.kidiman.com/)
@@ -144,7 +144,7 @@ Studio'daki **Custom Color Palette** ile kendi paletinizi de oluşturabilirsiniz
 
 ## 🛠 Kendi sunucunuzda çalıştırın
 
-**Node.js ≥ 18** gerekir.
+**Node.js ≥ 20.9** gerekir.
 
 ```bash
 git clone https://github.com/yigitardakidiman/gitfetch-readme-generator.git
@@ -169,7 +169,7 @@ GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
 
 | Katman | Teknoloji |
 |---|---|
-| Framework | Next.js 14 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | Stil | Tailwind CSS 3.4 |
 | ASCII motoru | Özel Sobel kenar algılama + Floyd–Steinberg dithering |
 | SVG dışa aktarma | CSS animasyonlu, elle yazılmış SVG renderer |

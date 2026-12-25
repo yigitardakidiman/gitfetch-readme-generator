@@ -1,8 +1,0 @@
-{
-  "root": true,
-  "extends": "next/core-web-vitals",
-  "ignorePatterns": [".next/", "node_modules/"],
-  "rules": {
-    "@next/next/no-img-element": "off"
-  }
-}
