@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - The landing page links to the GitHub repository and shows its star count, updated hourly, in the navbar and in its own section.
+- ESLint setup, and a GitHub Actions workflow that runs lint, tests and the build on every pull request. ([#10])
 
 ### Changed
 
@@ -86,6 +87,7 @@ First public version.
 [#5]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/5
 [#6]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/6
 [#7]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/7
+[#10]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/10
 [#14]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/14
 [#15]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/15
 [#17]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/17

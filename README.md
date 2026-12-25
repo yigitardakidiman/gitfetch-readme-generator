@@ -153,6 +153,7 @@ npm install
 cp .env.example .env.local   # optional, see below
 npm run dev                  # http://localhost:3000
 npm test                     # unit tests
+npm run lint                 # ESLint
 ```
 
 GitHub API responses are cached for an hour. Without a token, `/api/svg` can make **60** GitHub API requests per hour per IP, and a card that isn't cached needs at least two. Set a read‑only `GITHUB_TOKEN` in `.env.local` to raise this to **5,000**:

@@ -64,13 +64,13 @@ export default function PreviewPanel({
     if (state.animTrigger) {
       handleReplayAnimation();
     }
+    // Only a new trigger should replay; the handler changes on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.animTrigger]);
 
   // Turn off animation mode when the user actively edits content/sliders so live edits never stutter
   useEffect(() => {
-    if (isPlayingAnim) {
-      setIsPlayingAnim(false);
-    }
+    setIsPlayingAnim(false);
   }, [
     state.headerTitle,
     state.headerSeparator,

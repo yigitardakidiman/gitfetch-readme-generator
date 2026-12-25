@@ -8,6 +8,7 @@
 
 ## Checklist
 
+- [ ] `npm run lint` passes
 - [ ] `npm test` passes
 - [ ] `npm run build` succeeds
 - [ ] Tests added or updated (for `lib/` or API changes)
