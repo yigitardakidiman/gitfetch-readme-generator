@@ -1,18 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'avatars.githubusercontent.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'raw.githubusercontent.com',
-      }
-    ],
-  },
+  // next/image is not used, so keep the public /_next/image endpoint closed.
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

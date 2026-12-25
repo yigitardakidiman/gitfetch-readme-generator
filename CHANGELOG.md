@@ -24,6 +24,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `/api/svg` stops waiting for an avatar after 5 seconds and skips images over 2 MB or 16 megapixels, showing the default ASCII art instead. ([#4])
 - `/api/badge` labels can no longer break the SVG with characters XML doesn't allow, or end in half an emoji when shortened. ([#12])
 
+### Security
+
+- The unused image optimization endpoint (`/_next/image`) is turned off, and `nanoid` and `source-map-js` are updated to patched versions. ([#2])
+
 ## [1.3.0] - 2026-12-20
 
 ### Added
@@ -83,6 +87,7 @@ First public version.
 [1.2.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/compare/v1.0.0...v1.2.0
 [1.0.0]: https://github.com/yigitardakidiman/gitfetch-readme-generator/releases/tag/v1.0.0
 [#1]: https://github.com/yigitardakidiman/gitfetch-readme-generator/pull/1
+[#2]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/2
 [#3]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/3
 [#4]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/4
 [#5]: https://github.com/yigitardakidiman/gitfetch-readme-generator/issues/5
