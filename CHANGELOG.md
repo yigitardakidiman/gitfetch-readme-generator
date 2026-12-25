@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Smooth scrolling uses the `lenis` package instead of the deprecated `@studio-freight/lenis`, and `lucide-react` is updated to 1.x. ([#11])
 
+### Fixed
+
+- The Studio's GitHub import no longer fails with a rate limit error on shared networks. Profiles are loaded through the server, which can use `GITHUB_TOKEN`; the browser asks GitHub directly only if that fails.
+
 ## [1.4.0] - 2026-12-25
 
 ### Added

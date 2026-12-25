@@ -23,7 +23,7 @@ cp .env.example .env.local   # optional
 npm run dev                  # http://localhost:3000
 ```
 
-`GITHUB_TOKEN` in `.env.local` is optional. Without it `/api/svg` is limited to 60 GitHub API requests per hour, which is usually enough for local work. A read-only token raises it to 5,000.
+`GITHUB_TOKEN` in `.env.local` is optional. Without it `/api/svg` and the Studio import are limited to 60 GitHub API requests per hour, which is usually enough for local work. A read-only token raises it to 5,000.
 
 Useful pages while developing:
 
@@ -37,6 +37,7 @@ Useful pages while developing:
 |---|---|
 | `app/api/svg/route.js` | The `/api/svg` endpoint |
 | `app/api/badge/route.js` | The `/api/badge` endpoint |
+| `app/api/github-user/route.js` | Profile data for the Studio import |
 | `app/studio/` | The Studio page |
 | `components/` | Studio UI components |
 | `lib/` | Core logic: ASCII engine, SVG exporter, config codec, limits, GitHub API |
