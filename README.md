@@ -187,7 +187,7 @@ GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
 | Styling | Tailwind CSS 3.4 |
 | ASCII engine | Custom Sobel edge detection + Floyd–Steinberg dithering |
 | SVG export | Hand‑built SVG renderer with CSS animations |
-| Smooth scroll | Lenis (`@studio-freight/lenis`) |
+| Smooth scroll | Lenis (`lenis`) |
 | Background effect | HTML5 2D Canvas (landing page glitch effect) |
 | Icons | Lucide React |
 | Tests | Node.js built‑in test runner (`node --test`) |
